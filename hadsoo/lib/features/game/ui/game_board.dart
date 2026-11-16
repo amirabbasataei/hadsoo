@@ -7,8 +7,13 @@ import '../cubit/game_state.dart';
 import 'letter_tile.dart';
 import 'win_timeline.dart';
 
+const _boardWidth = 328.0;
+const _tileSize = 60.0;
+const _tilePitch = 67.2;
+
 /// The grid of guesses. Tiles are 60 wide on a 67.2 pitch, filling from the
-/// right. While [sequence] plays, the winning row flips and hops.
+/// right. Rows with fewer than 5 letters are centered; longer rows shrink to
+/// fit the board. While [sequence] plays, the winning row flips and hops.
 class GameBoard extends StatelessWidget {
   const GameBoard({super.key, required this.state, this.sequence});
 
@@ -18,31 +23,46 @@ class GameBoard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final won = state.status == GameStatus.won;
+    final natural = (state.wordLength - 1) * _tilePitch + _tileSize;
+    // A 5-letter row is 0.8 wider than the board by design; keep it unscaled.
+    final rowWidth = state.wordLength <= 5
+        ? math.min(natural, _boardWidth)
+        : natural;
+    final scale = math.min(1.0, _boardWidth / rowWidth);
     return Column(
       spacing: 11,
       children: [
         for (var r = 0; r < state.maxGuesses; r++)
           SizedBox(
-            width: 328,
-            height: 60,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                for (var k = 0; k < state.wordLength; k++)
-                  PositionedDirectional(
-                    start: k * 67.2,
-                    top: 0,
-                    child:
-                        won && sequence != null && r == state.guesses.length - 1
-                        ? _FlipTile(
-                            sequence: sequence!,
-                            index: k,
-                            letter: state.guesses[r][k],
-                            kind: tileKindOf(state.marks[r][k]),
-                          )
-                        : _tile(r, k),
-                  ),
-              ],
+            width: _boardWidth,
+            height: _tileSize * scale,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: SizedBox(
+                width: rowWidth,
+                height: _tileSize,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    for (var k = 0; k < state.wordLength; k++)
+                      PositionedDirectional(
+                        start: k * _tilePitch,
+                        top: 0,
+                        child:
+                            won &&
+                                sequence != null &&
+                                r == state.guesses.length - 1
+                            ? _FlipTile(
+                                sequence: sequence!,
+                                index: k,
+                                letter: state.guesses[r][k],
+                                kind: tileKindOf(state.marks[r][k]),
+                              )
+                            : _tile(r, k),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
       ],

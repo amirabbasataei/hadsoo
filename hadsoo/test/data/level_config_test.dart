@@ -10,37 +10,45 @@ void main() {
   group('shipped config', () {
     final config = _shipped();
 
-    test('every level has a word length and rules, with no gaps', () {
+    test('word length rises with the level and never goes back', () {
+      var previous = 0;
       for (var level = 1; level <= config.lastLevel; level++) {
-        expect(config.wordLengthFor(level), 5, reason: 'level $level');
-        expect(config.rulesFor(level).maxGuesses, 6);
+        final length = config.wordLengthFor(level);
+        expect(length, greaterThanOrEqualTo(previous), reason: 'level $level');
+        expect(config.rulesFor(level).maxGuesses, greaterThanOrEqualTo(5));
+        previous = length;
       }
     });
 
-    test(
-      'stars and coins follow the design: 1-3 guesses 3 stars, 4-5 two, 6 one',
-      () {
-        final rules = config.rulesFor(1);
-        final expected = {
-          1: (3, 30),
-          3: (3, 30),
-          4: (2, 20),
-          5: (2, 20),
-          6: (1, 10),
-        };
-        for (final e in expected.entries) {
-          final reward = rules.rewardForGuess(e.key);
-          expect(
-            (reward.stars, reward.coins),
-            e.value,
-            reason: 'guess ${e.key}',
-          );
-        }
-      },
-    );
+    test('bands are 10 x 3, 40 x 4, 92 x 5, 100 x 6 and 70 x 7 letters', () {
+      final counts = <int, int>{};
+      for (var level = 1; level <= config.lastLevel; level++) {
+        counts.update(
+          config.wordLengthFor(level),
+          (n) => n + 1,
+          ifAbsent: () => 1,
+        );
+      }
+      expect(counts, {3: 10, 4: 40, 5: 92, 6: 100, 7: 70});
+    });
+
+    test('5-letter stars and coins: 1-3 guesses 3 stars, 4-5 two, 6 one', () {
+      final rules = config.rulesFor(51);
+      final expected = {
+        1: (3, 30),
+        3: (3, 30),
+        4: (2, 20),
+        5: (2, 20),
+        6: (1, 10),
+      };
+      for (final e in expected.entries) {
+        final reward = rules.rewardForGuess(e.key);
+        expect((reward.stars, reward.coins), e.value, reason: 'guess ${e.key}');
+      }
+    });
 
     test('the star meter shows the best result still possible', () {
-      final rules = config.rulesFor(1);
+      final rules = config.rulesFor(51);
       expect(rules.maxStarsAfter(0), 3);
       expect(rules.maxStarsAfter(2), 3);
       expect(rules.maxStarsAfter(3), 2);

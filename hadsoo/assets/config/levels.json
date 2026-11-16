@@ -1,14 +1,75 @@
 {
   "startingCoins": 0,
   "toastMillis": 1600,
+  "restartMillis": 3000,
   "bands": [
     {
       "fromLevel": 1,
-      "toLevel": 92,
+      "toLevel": 10,
+      "wordLength": 3
+    },
+    {
+      "fromLevel": 11,
+      "toLevel": 50,
+      "wordLength": 4
+    },
+    {
+      "fromLevel": 51,
+      "toLevel": 142,
       "wordLength": 5
+    },
+    {
+      "fromLevel": 143,
+      "toLevel": 242,
+      "wordLength": 6
+    },
+    {
+      "fromLevel": 243,
+      "toLevel": 312,
+      "wordLength": 7
     }
   ],
   "wordLengths": {
+    "3": {
+      "maxGuesses": 5,
+      "tiers": [
+        {
+          "upToGuess": 2,
+          "stars": 3,
+          "coins": 30
+        },
+        {
+          "upToGuess": 4,
+          "stars": 2,
+          "coins": 20
+        },
+        {
+          "upToGuess": 5,
+          "stars": 1,
+          "coins": 10
+        }
+      ]
+    },
+    "4": {
+      "maxGuesses": 6,
+      "tiers": [
+        {
+          "upToGuess": 3,
+          "stars": 3,
+          "coins": 30
+        },
+        {
+          "upToGuess": 5,
+          "stars": 2,
+          "coins": 20
+        },
+        {
+          "upToGuess": 6,
+          "stars": 1,
+          "coins": 10
+        }
+      ]
+    },
     "5": {
       "maxGuesses": 6,
       "tiers": [
@@ -28,7 +89,46 @@
           "coins": 10
         }
       ]
+    },
+    "6": {
+      "maxGuesses": 6,
+      "tiers": [
+        {
+          "upToGuess": 4,
+          "stars": 3,
+          "coins": 30
+        },
+        {
+          "upToGuess": 5,
+          "stars": 2,
+          "coins": 20
+        },
+        {
+          "upToGuess": 6,
+          "stars": 1,
+          "coins": 10
+        }
+      ]
+    },
+    "7": {
+      "maxGuesses": 6,
+      "tiers": [
+        {
+          "upToGuess": 4,
+          "stars": 3,
+          "coins": 30
+        },
+        {
+          "upToGuess": 5,
+          "stars": 2,
+          "coins": 20
+        },
+        {
+          "upToGuess": 6,
+          "stars": 1,
+          "coins": 10
+        }
+      ]
     }
-  },
-  "restartMillis": 3000
+  }
 }

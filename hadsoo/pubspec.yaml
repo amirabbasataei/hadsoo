@@ -27,8 +27,16 @@ dev_dependencies:
 flutter:
   uses-material-design: false
   assets:
+    - assets/words/answers_3.json
+    - assets/words/guesses_3.json
+    - assets/words/answers_4.json
+    - assets/words/guesses_4.json
     - assets/words/answers_5.json
     - assets/words/guesses_5.json
+    - assets/words/answers_6.json
+    - assets/words/guesses_6.json
+    - assets/words/answers_7.json
+    - assets/words/guesses_7.json
     - assets/config/
   fonts:
     - family: Vazirmatn

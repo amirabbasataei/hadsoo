@@ -35,6 +35,14 @@ void main() {
         expect(answers.where((w) => !guesses.contains(w)), isEmpty);
       });
 
+      test('guesses are exactly the dictionary words of this length', () {
+        final dictionary = {
+          for (final line in File('assets/words/fa.txt').readAsLinesSync())
+            normalizeWord(line.trim()),
+        }.where((w) => w.length == length && isKeyboardWord(w));
+        expect(guesses.toSet(), dictionary.toSet());
+      });
+
       test('there is a distinct answer for every level of this length', () {
         var needed = 0;
         for (final band in config.bands.where((b) => b.wordLength == length)) {

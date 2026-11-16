@@ -93,7 +93,7 @@ lib/
     words/           loaders for word lists and level config assets
   main.dart
 assets/
-  words/             answers_<n>.json, guesses_<n>.json
+  words/             answers_<n>.json, guesses_<n>.json (n = 3..7), fa.txt (source dictionary, not bundled)
   config/            levels.json
   fonts/
 ```
@@ -103,17 +103,18 @@ Do not create folders or layers that would be empty or have a single trivial fil
 ## Scope for v1
 
 ### Level mode (the core of the game)
-- Levels progress by word length. Default progression (must be config-driven):
-  - Levels 1–10: 3-letter words
-  - Levels 11–20: 4-letter words
-  - Levels 21–30: 5-letter words
-  - Levels 31–40: 6-letter words
-  - Levels 41–50: 7-letter words
-  - Levels 51–60: 8-letter words
-- Real Persian words with 7–8 letters that are common and clean are scarce. The progression table must allow capping at 6 or 7 letters, or adding more levels per length, without code changes.
+- Levels progress by word length, starting easy and growing slowly (312 levels in total). The shipped table in `assets/config/levels.json` (must stay config-driven):
+  - Levels 1–10: 3-letter words (10 levels, a short warm-up)
+  - Levels 11–50: 4-letter words (40 levels)
+  - Levels 51–142: 5-letter words (92 levels)
+  - Levels 143–242: 6-letter words (100 levels)
+  - Levels 243–312: 7-letter words (70 levels)
+  - No 8-letter levels: clean, common 8-letter words are too scarce (see "Word frequency analysis").
+- Starting at 5 letters is too hard for new players, and too many 3-letter levels would be boring. The curve is chosen so the length rises only after the player has seen enough words of the current length.
+- The progression table must allow changing the number of levels per length, or capping the length, without code changes.
 - Each level is one target word. Levels are deterministic: level N always has the same word for every player. Order words within a length from more common to less common.
 - On completing a level the player gets 1–3 stars based on the number of guesses used (thresholds are config per word length). Coins fly from the level-result area to the coin counter in the top bar when coins are awarded.
-- Number of allowed guesses depends on word length (config; start around 5 for 3-letter words and 6 for longer words, tune after playtesting).
+- Number of allowed guesses depends on word length (config, tune after playtesting): 5 for 3-letter words, 6 for longer words. Star thresholds: 3-letter 2/4/5 guesses for 3/2/1 stars; 4- and 5-letter 3/5/6; 6- and 7-letter 4/5/6. Coins are 30/20/10 for every length for now (owner has not decided on scaling).
 - Progression table, guess counts, star thresholds, coin rewards, hint costs and ad frequency live in a config file, not in widget code.
 
 ### Coins and hints
@@ -165,6 +166,25 @@ Normalize both sides the same way before comparing:
 - Remove tatweel (ـ) and diacritics (harakat)
 - Decide and document how ZWNJ (نیم‌فاصله), آ vs ا, ة/ه and ئ/ی forms are handled. The answer list and the valid-guess list must contain only normalized words.
 - Word lists must be validated by a script or test: correct length after normalization, only allowed letters, no duplicates, no profanity, no proper nouns unless intended.
+
+## Word frequency analysis (basis for the level counts)
+
+Source: the OpenSubtitles Persian frequency list (hermitdave/FrequencyWords, `fa_full`, 2018) matched against `assets/words/fa.txt` (24k dictionary words) after normalization. It is a spoken-language list, so it is noisy; it was used only for ordering and sizing, not copied. Dictionary words per length and how many occur at least 1000 times in the corpus:
+
+| Length | Dictionary words | Freq ≥ 1000 | Levels used |
+|---|---|---|---|
+| 3 | 1945 | 468 | 10 |
+| 4 | 4672 | 602 | 40 |
+| 5 | 5382 | 521 | 92 |
+| 6 | 3792 | 230 | 100 |
+| 7 | 2457 | 99 | 70 |
+| 8 | 1156 | 21 | 0 |
+
+Most frequent words are function words, verb forms, slang and names, which do not make good answers. Answers were therefore hand-picked from the frequent words (nouns, adjectives, everyday words; no proper nouns, conjugated verbs, slang or profanity) and then ordered from most to least frequent inside each length. 6- and 7-letter answers are the rarest, so those bands are the ones to shrink first if playtesting shows they feel obscure. 8 letters would need words below frequency 500, which are mostly obscure, so they are left out.
+
+How the files are built:
+- `answers_<n>.json`: curated answers, most common first. Level N's word is the next unused answer of its length (`LevelConfig.wordIndexFor`), so reordering or editing a list changes which word a level has; do it before release only.
+- `guesses_<n>.json`: every normalized dictionary word of that length from `fa.txt` that can be typed on the keyboard. A test enforces that this is exactly the case.
 
 ## Game logic notes
 
