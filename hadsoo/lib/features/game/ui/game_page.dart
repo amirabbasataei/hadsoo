@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/audio/audio_service.dart';
 import '../../../core/di/service_locator.dart';
 import '../../../core/widgets/sky_background.dart';
 import '../cubit/game_cubit.dart';
@@ -14,12 +15,14 @@ class GamePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => getIt<GameCubit>()..start(),
-    child: const _GameView(),
+    child: _GameView(audio: getIt<AudioService>()),
   );
 }
 
 class _GameView extends StatefulWidget {
-  const _GameView();
+  const _GameView({required this.audio});
+
+  final AudioService audio;
 
   @override
   State<_GameView> createState() => _GameViewState();
@@ -34,6 +37,24 @@ class _GameViewState extends State<_GameView>
     upperBound: WinTimeline.duration,
   );
 
+  List<(double, Sfx)> _cues = const [];
+  double _heard = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _sequence.addListener(_playCues);
+  }
+
+  /// Plays the sounds whose time the sequence has just passed.
+  void _playCues() {
+    final t = _sequence.value;
+    for (final (at, sfx) in _cues) {
+      if (at > _heard && at <= t) widget.audio.play(sfx);
+    }
+    _heard = t;
+  }
+
   @override
   void dispose() {
     _sequence.dispose();
@@ -47,8 +68,11 @@ class _GameViewState extends State<_GameView>
       listenWhen: (a, b) => a.status != b.status,
       listener: (context, state) {
         if (state.status == GameStatus.won) {
+          _cues = WinTimeline.cues(state.reward!.stars);
+          _heard = 0;
           _sequence.forward(from: 0);
         } else {
+          _cues = const [];
           _sequence.value = 0;
         }
       },

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../core/audio/audio_service.dart';
 import '../../../core/utils/keyframes.dart';
 
 /// Rebuilds [builder] with the current time (seconds) of a sequence.
@@ -251,6 +252,16 @@ abstract final class WinTimeline {
     Kf.pct(65.3, 1.06),
     Kf.pct(66.7, 1),
   ], delay: step * .08);
+
+  /// The sounds of the sequence for a win worth [stars], as (second, sound):
+  /// the fanfare as the panel appears, a bell per star and a chime per coin
+  /// landing in the counter.
+  static List<(double, Sfx)> cues(int stars) => [
+    (20 * .075, Sfx.win),
+    for (var i = 0; i < stars; i++)
+      (30.7 * .075 + i * starStagger, Sfx.star(i)),
+    for (var i = 0; i < flights(stars); i++) (landingTime(i), Sfx.coin),
+  ];
 
   /// Shine sweep across the next-level button, as a percentage of the shine's width.
   static double shine(double t) =>

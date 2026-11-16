@@ -5,6 +5,7 @@ import '../../data/database/app_database.dart';
 import '../../data/words/level_config.dart';
 import '../../data/words/word_lists.dart';
 import '../../features/game/cubit/game_cubit.dart';
+import '../audio/audio_service.dart';
 
 final getIt = GetIt.instance;
 
@@ -18,5 +19,8 @@ Future<void> setupDi() async {
     ..registerSingleton<LevelConfig>(config)
     ..registerSingleton<WordLists>(words)
     ..registerLazySingleton<AppDatabase>(AppDatabase.new)
-    ..registerFactory<GameCubit>(() => GameCubit(getIt(), getIt(), getIt()));
+    ..registerLazySingleton<AudioService>(AudioService.new)
+    ..registerFactory<GameCubit>(
+      () => GameCubit(getIt(), getIt(), getIt(), getIt()),
+    );
 }

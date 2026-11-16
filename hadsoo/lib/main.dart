@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app.dart';
+import 'core/audio/audio_service.dart';
 import 'core/di/service_locator.dart';
 
 Future<void> main() async {
@@ -19,4 +22,5 @@ Future<void> main() async {
   );
   await setupDi();
   runApp(const HadsoApp());
+  unawaited(getIt<AudioService>().start());
 }

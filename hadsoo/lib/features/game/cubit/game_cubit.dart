@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/audio/audio_service.dart';
 import '../../../core/utils/text_normalizer.dart';
 import '../../../data/database/app_database.dart';
 import '../../../data/words/level_config.dart';
@@ -10,11 +11,13 @@ import '../data/letter_state.dart';
 import 'game_state.dart';
 
 class GameCubit extends Cubit<GameState> {
-  GameCubit(this._words, this._config, this._db) : super(const GameState());
+  GameCubit(this._words, this._config, this._db, this._audio)
+    : super(const GameState());
 
   final WordLists _words;
   final LevelConfig _config;
   final AppDatabase _db;
+  final AudioService _audio;
   Timer? _messageTimer;
   Timer? _restartTimer;
   bool _buyingHint = false;
@@ -47,11 +50,13 @@ class GameCubit extends Cubit<GameState> {
         state.current.length >= state.freePositions.length) {
       return;
     }
+    _audio.play(Sfx.tap);
     emit(state.copyWith(current: state.current + letter, clearMessage: true));
   }
 
   void deleteLetter() {
     if (state.status != GameStatus.playing || state.current.isEmpty) return;
+    _audio.play(Sfx.delete);
     emit(
       state.copyWith(
         current: state.current.substring(0, state.current.length - 1),
@@ -81,6 +86,7 @@ class GameCubit extends Cubit<GameState> {
       );
       if (isClosed) return;
       _messageTimer?.cancel();
+      _audio.play(Sfx.reveal);
       emit(
         state.copyWith(
           status: GameStatus.won,
@@ -95,6 +101,7 @@ class GameCubit extends Cubit<GameState> {
       );
     } else if (guesses.length >= state.maxGuesses) {
       _messageTimer?.cancel();
+      _audio.play(Sfx.lose);
       emit(
         state.copyWith(
           status: GameStatus.lost,
@@ -110,6 +117,7 @@ class GameCubit extends Cubit<GameState> {
         () => _begin(state.level, state.coins),
       );
     } else {
+      _audio.play(Sfx.reveal);
       emit(
         state.copyWith(
           guesses: guesses,
@@ -137,6 +145,7 @@ class GameCubit extends Cubit<GameState> {
       );
       if (isClosed) return;
       if (balance == null) return _flash(GameMessage.notEnoughCoins);
+      _audio.play(Sfx.hint);
       final hints = {...state.hints, position: state.answer[position]};
       final slots = state.wordLength - hints.length;
       emit(
@@ -159,6 +168,7 @@ class GameCubit extends Cubit<GameState> {
   /// Moves on after a win. Past the last level the last one is replayed.
   void nextLevel() {
     if (state.status != GameStatus.won) return;
+    _audio.play(Sfx.button);
     final next = state.level < _config.lastLevel
         ? state.level + 1
         : state.level;
@@ -166,6 +176,7 @@ class GameCubit extends Cubit<GameState> {
   }
 
   void _flash(GameMessage message) {
+    _audio.play(Sfx.error);
     emit(state.copyWith(message: message));
     _messageTimer?.cancel();
     _messageTimer = Timer(_config.toastDuration, () {

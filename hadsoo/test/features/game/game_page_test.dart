@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hadsoo/core/audio/audio_service.dart';
 import 'package:hadsoo/core/strings.dart';
 import 'package:hadsoo/data/database/app_database.dart';
 import 'package:hadsoo/data/words/level_config.dart';
@@ -38,7 +39,10 @@ void main() {
         }),
       )
       ..registerSingleton(db)
-      ..registerFactory<GameCubit>(() => GameCubit(getIt(), getIt(), getIt()));
+      ..registerSingleton(AudioService())
+      ..registerFactory<GameCubit>(
+        () => GameCubit(getIt(), getIt(), getIt(), getIt()),
+      );
   });
 
   tearDown(() async {

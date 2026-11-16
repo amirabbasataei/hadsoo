@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hadsoo/core/audio/audio_service.dart';
 import 'package:hadsoo/data/database/app_database.dart';
 import 'package:hadsoo/data/words/level_config.dart';
 import 'package:hadsoo/data/words/word_lists.dart';
@@ -23,12 +24,21 @@ const _config = '''
 const _wrong = 'پرنده';
 const _answer = 'ستاره';
 
+class _RecordingAudio extends AudioService {
+  final played = <Sfx>[];
+
+  @override
+  void play(Sfx sfx) => played.add(sfx);
+}
+
 void main() {
   late AppDatabase db;
   late GameCubit cubit;
+  late _RecordingAudio audio;
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
+    audio = _RecordingAudio();
     cubit = GameCubit(
       const WordLists({
         5: WordList(
@@ -38,6 +48,7 @@ void main() {
       }),
       LevelConfig.fromJson(_config),
       db,
+      audio,
     );
   });
 
@@ -330,5 +341,51 @@ void main() {
       expect(c.state.level, 1);
       expect(c.state.guesses, isEmpty);
     },
+  );
+
+  blocTest<GameCubit, GameState>(
+    'typing, deleting and a wrong guess make their sounds',
+    build: () => cubit,
+    act: (c) async {
+      await c.start();
+      c.typeLetter('س');
+      c.deleteLetter();
+      type(_wrong);
+      await c.submit();
+    },
+    verify: (_) => expect(audio.played, [
+      Sfx.tap,
+      Sfx.delete,
+      ...List.filled(5, Sfx.tap),
+      Sfx.reveal,
+    ]),
+  );
+
+  blocTest<GameCubit, GameState>(
+    'rejected input is signalled with the error sound, not a tap',
+    build: () => cubit,
+    act: (c) async {
+      await c.start();
+      c.deleteLetter();
+      await c.submit();
+    },
+    verify: (_) => expect(audio.played, [Sfx.error]),
+  );
+
+  blocTest<GameCubit, GameState>(
+    'losing the last guess plays the lose sound instead of the reveal',
+    build: () => cubit,
+    act: (c) async {
+      await c.start();
+      for (var i = 0; i < 3; i++) {
+        type(_wrong);
+        await c.submit();
+      }
+    },
+    verify: (_) {
+      expect(audio.played.where((s) => s == Sfx.reveal), hasLength(2));
+      expect(audio.played.last, Sfx.lose);
+    },
+    wait: const Duration(milliseconds: 20),
   );
 }
