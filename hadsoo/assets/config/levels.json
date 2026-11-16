@@ -1,0 +1,34 @@
+{
+  "startingCoins": 0,
+  "toastMillis": 1600,
+  "bands": [
+    {
+      "fromLevel": 1,
+      "toLevel": 92,
+      "wordLength": 5
+    }
+  ],
+  "wordLengths": {
+    "5": {
+      "maxGuesses": 6,
+      "tiers": [
+        {
+          "upToGuess": 3,
+          "stars": 3,
+          "coins": 30
+        },
+        {
+          "upToGuess": 5,
+          "stars": 2,
+          "coins": 20
+        },
+        {
+          "upToGuess": 6,
+          "stars": 1,
+          "coins": 10
+        }
+      ]
+    }
+  },
+  "restartMillis": 3000
+}

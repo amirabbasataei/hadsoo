@@ -1,0 +1,42 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hadsoo/data/database/app_database.dart';
+
+void main() {
+  late AppDatabase db;
+
+  setUp(() => db = AppDatabase(NativeDatabase.memory()));
+  tearDown(() => db.close());
+
+  test('opens the current schema', () async {
+    expect(db.schemaVersion, 1);
+    expect(await db.select(db.levelResults).get(), isEmpty);
+    expect(await db.select(db.playerWallet).get(), isEmpty);
+  });
+
+  test('the wallet starts with the configured coins and keeps them', () async {
+    expect(await db.coinBalance(startingCoins: 25), 25);
+    expect(await db.coinBalance(startingCoins: 999), 25);
+  });
+
+  test('the first level to play follows the highest finished level', () async {
+    expect(await db.levelToPlay(lastLevel: 10), 1);
+    await db.recordWin(level: 1, stars: 3, coins: 30, startingCoins: 0);
+    await db.recordWin(level: 2, stars: 1, coins: 10, startingCoins: 0);
+    expect(await db.levelToPlay(lastLevel: 10), 3);
+    expect(await db.levelToPlay(lastLevel: 2), 2);
+  });
+
+  test('a win adds coins and keeps the best star count', () async {
+    expect(
+      await db.recordWin(level: 4, stars: 2, coins: 20, startingCoins: 100),
+      120,
+    );
+    expect(
+      await db.recordWin(level: 4, stars: 1, coins: 10, startingCoins: 100),
+      130,
+    );
+    final rows = await db.select(db.levelResults).get();
+    expect(rows.single.stars, 2);
+  });
+}

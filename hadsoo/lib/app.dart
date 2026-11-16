@@ -1,0 +1,26 @@
+import 'package:flutter/material.dart';
+
+import 'core/router/app_router.dart';
+import 'core/strings.dart';
+import 'core/theme/app_theme.dart';
+
+class HadsoApp extends StatefulWidget {
+  const HadsoApp({super.key});
+
+  @override
+  State<HadsoApp> createState() => _HadsoAppState();
+}
+
+class _HadsoAppState extends State<HadsoApp> {
+  final _router = buildRouter();
+
+  @override
+  Widget build(BuildContext context) => MaterialApp.router(
+    title: Strings.appName,
+    debugShowCheckedModeBanner: false,
+    theme: buildAppTheme(),
+    routerConfig: _router,
+    builder: (context, child) =>
+        Directionality(textDirection: TextDirection.rtl, child: child!),
+  );
+}

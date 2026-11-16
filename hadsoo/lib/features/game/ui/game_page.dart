@@ -1,0 +1,68 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../core/di/service_locator.dart';
+import '../../../core/widgets/sky_background.dart';
+import '../cubit/game_cubit.dart';
+import '../cubit/game_state.dart';
+import 'game_screen.dart';
+import 'win_timeline.dart';
+
+class GamePage extends StatelessWidget {
+  const GamePage({super.key});
+
+  @override
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => getIt<GameCubit>()..start(),
+    child: const _GameView(),
+  );
+}
+
+class _GameView extends StatefulWidget {
+  const _GameView();
+
+  @override
+  State<_GameView> createState() => _GameViewState();
+}
+
+class _GameViewState extends State<_GameView>
+    with SingleTickerProviderStateMixin {
+  /// Plays the level-complete sequence; its value is the time in seconds.
+  late final AnimationController _sequence = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 5700),
+    upperBound: WinTimeline.duration,
+  );
+
+  @override
+  void dispose() {
+    _sequence.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<GameCubit>();
+    return BlocConsumer<GameCubit, GameState>(
+      listenWhen: (a, b) => a.status != b.status,
+      listener: (context, state) {
+        if (state.status == GameStatus.won) {
+          _sequence.forward(from: 0);
+        } else {
+          _sequence.value = 0;
+        }
+      },
+      builder: (context, state) {
+        if (state.status == GameStatus.loading) return const SkyBackground();
+        return GameScreen(
+          state: state,
+          sequence: _sequence,
+          onLetter: cubit.typeLetter,
+          onDelete: cubit.deleteLetter,
+          onSubmit: cubit.submit,
+          onNext: cubit.nextLevel,
+        );
+      },
+    );
+  }
+}

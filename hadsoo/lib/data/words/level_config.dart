@@ -1,0 +1,131 @@
+import 'dart:convert';
+
+/// Stars and coins earned for finishing within a number of guesses.
+class StarTier {
+  const StarTier({
+    required this.upToGuess,
+    required this.stars,
+    required this.coins,
+  });
+
+  final int upToGuess;
+  final int stars;
+  final int coins;
+}
+
+class LevelReward {
+  const LevelReward({required this.stars, required this.coins});
+
+  final int stars;
+  final int coins;
+}
+
+/// Guess limit and reward tiers for one word length.
+class LengthRules {
+  const LengthRules({required this.maxGuesses, required this.tiers});
+
+  final int maxGuesses;
+  final List<StarTier> tiers;
+
+  /// Reward for solving the word on the given (1-based) guess.
+  LevelReward rewardForGuess(int guessNumber) {
+    final tier = tiers.firstWhere((t) => guessNumber <= t.upToGuess);
+    return LevelReward(stars: tier.stars, coins: tier.coins);
+  }
+
+  /// Most stars still possible when [guessesUsed] guesses are already spent.
+  int maxStarsAfter(int guessesUsed) {
+    final next = guessesUsed + 1;
+    if (next > maxGuesses) return 0;
+    return rewardForGuess(next).stars;
+  }
+}
+
+class LevelBand {
+  const LevelBand({
+    required this.fromLevel,
+    required this.toLevel,
+    required this.wordLength,
+  });
+
+  final int fromLevel;
+  final int toLevel;
+  final int wordLength;
+}
+
+/// Everything tunable about levels, read from `assets/config/levels.json`.
+class LevelConfig {
+  const LevelConfig({
+    required this.startingCoins,
+    required this.toastDuration,
+    required this.restartDelay,
+    required this.bands,
+    required this.rules,
+  });
+
+  factory LevelConfig.fromJson(String source) {
+    final json = jsonDecode(source) as Map<String, dynamic>;
+    return LevelConfig(
+      startingCoins: json['startingCoins'] as int,
+      toastDuration: Duration(milliseconds: json['toastMillis'] as int),
+      restartDelay: Duration(milliseconds: json['restartMillis'] as int),
+      bands: [
+        for (final b in json['bands'] as List)
+          LevelBand(
+            fromLevel: b['fromLevel'] as int,
+            toLevel: b['toLevel'] as int,
+            wordLength: b['wordLength'] as int,
+          ),
+      ],
+      rules: {
+        for (final e in (json['wordLengths'] as Map<String, dynamic>).entries)
+          int.parse(e.key): LengthRules(
+            maxGuesses: e.value['maxGuesses'] as int,
+            tiers: [
+              for (final t in e.value['tiers'] as List)
+                StarTier(
+                  upToGuess: t['upToGuess'] as int,
+                  stars: t['stars'] as int,
+                  coins: t['coins'] as int,
+                ),
+            ],
+          ),
+      },
+    );
+  }
+
+  final int startingCoins;
+  final Duration toastDuration;
+
+  /// How long a lost level stays on screen before it restarts.
+  final Duration restartDelay;
+  final List<LevelBand> bands;
+  final Map<int, LengthRules> rules;
+
+  int get lastLevel => bands.last.toLevel;
+
+  Set<int> get wordLengths => {for (final b in bands) b.wordLength};
+
+  LevelBand _bandFor(int level) =>
+      bands.firstWhere((b) => level >= b.fromLevel && level <= b.toLevel);
+
+  int wordLengthFor(int level) => _bandFor(level).wordLength;
+
+  LengthRules rulesFor(int level) => rules[wordLengthFor(level)]!;
+
+  /// Position of the level's word in the answers of its length: the number of
+  /// earlier levels with the same word length.
+  int wordIndexFor(int level) {
+    final length = wordLengthFor(level);
+    var index = 0;
+    for (final b in bands) {
+      if (b.wordLength != length) continue;
+      if (level > b.toLevel) {
+        index += b.toLevel - b.fromLevel + 1;
+      } else if (level >= b.fromLevel) {
+        index += level - b.fromLevel;
+      }
+    }
+    return index;
+  }
+}

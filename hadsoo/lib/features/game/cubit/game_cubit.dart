@@ -1,0 +1,145 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../core/utils/text_normalizer.dart';
+import '../../../data/database/app_database.dart';
+import '../../../data/words/level_config.dart';
+import '../../../data/words/word_lists.dart';
+import '../data/letter_state.dart';
+import 'game_state.dart';
+
+class GameCubit extends Cubit<GameState> {
+  GameCubit(this._words, this._config, this._db) : super(const GameState());
+
+  final WordLists _words;
+  final LevelConfig _config;
+  final AppDatabase _db;
+  Timer? _messageTimer;
+  Timer? _restartTimer;
+
+  /// Opens the first level the player has not finished yet.
+  Future<void> start() async {
+    final level = await _db.levelToPlay(lastLevel: _config.lastLevel);
+    final coins = await _db.coinBalance(startingCoins: _config.startingCoins);
+    if (!isClosed) _begin(level, coins);
+  }
+
+  void _begin(int level, int coins) {
+    final rules = _config.rulesFor(level);
+    emit(
+      GameState(
+        status: GameStatus.playing,
+        level: level,
+        answer: _words.answerFor(_config, level),
+        maxGuesses: rules.maxGuesses,
+        coins: coins,
+        maxStars: rules.maxStarsAfter(0),
+      ),
+    );
+  }
+
+  void typeLetter(String letter) {
+    if (state.status != GameStatus.playing) return;
+    if (!keyboardLetters.contains(letter) ||
+        state.current.length >= state.wordLength) {
+      return;
+    }
+    emit(state.copyWith(current: state.current + letter, clearMessage: true));
+  }
+
+  void deleteLetter() {
+    if (state.status != GameStatus.playing || state.current.isEmpty) return;
+    emit(
+      state.copyWith(
+        current: state.current.substring(0, state.current.length - 1),
+      ),
+    );
+  }
+
+  Future<void> submit() async {
+    if (state.status != GameStatus.playing) return;
+    if (state.current.length < state.wordLength) {
+      return _flash(GameMessage.notEnoughLetters);
+    }
+    final guess = state.current;
+    if (!_words.isValidGuess(guess)) return _flash(GameMessage.notInWordList);
+
+    final guesses = [...state.guesses, guess];
+    final marks = [...state.marks, evaluateGuess(guess, state.answer)];
+    final rules = _config.rulesFor(state.level);
+
+    if (guess == state.answer) {
+      final reward = rules.rewardForGuess(guesses.length);
+      final balance = await _db.recordWin(
+        level: state.level,
+        stars: reward.stars,
+        coins: reward.coins,
+        startingCoins: _config.startingCoins,
+      );
+      if (isClosed) return;
+      _messageTimer?.cancel();
+      emit(
+        state.copyWith(
+          status: GameStatus.won,
+          guesses: guesses,
+          marks: marks,
+          current: '',
+          clearMessage: true,
+          coins: balance,
+          maxStars: reward.stars,
+          reward: reward,
+        ),
+      );
+    } else if (guesses.length >= state.maxGuesses) {
+      _messageTimer?.cancel();
+      emit(
+        state.copyWith(
+          status: GameStatus.lost,
+          guesses: guesses,
+          marks: marks,
+          current: '',
+          message: GameMessage.lost,
+          maxStars: 0,
+        ),
+      );
+      _restartTimer = Timer(
+        _config.restartDelay,
+        () => _begin(state.level, state.coins),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          guesses: guesses,
+          marks: marks,
+          current: '',
+          maxStars: rules.maxStarsAfter(guesses.length),
+        ),
+      );
+    }
+  }
+
+  /// Moves on after a win. Past the last level the last one is replayed.
+  void nextLevel() {
+    if (state.status != GameStatus.won) return;
+    final next = state.level < _config.lastLevel
+        ? state.level + 1
+        : state.level;
+    _begin(next, state.coins);
+  }
+
+  void _flash(GameMessage message) {
+    emit(state.copyWith(message: message));
+    _messageTimer?.cancel();
+    _messageTimer = Timer(_config.toastDuration, () {
+      if (!isClosed) emit(state.copyWith(clearMessage: true));
+    });
+  }
+
+  @override
+  Future<void> close() {
+    _messageTimer?.cancel();
+    _restartTimer?.cancel();
+    return super.close();
+  }
+}

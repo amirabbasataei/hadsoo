@@ -1,0 +1,43 @@
+import 'utils/persian_digits.dart';
+
+/// All user-visible Persian text lives here.
+abstract final class Strings {
+  static const appName = 'حدسو';
+  static const gameTitle = 'حدس کلمه';
+
+  static const back = 'بازگشت';
+  static const hint = 'راهنما';
+  static const stats = 'آمار';
+  static const settings = 'تنظیمات';
+
+  static const freePlay = 'بازی آزاد';
+  static const submit = 'ثبت';
+  static const delete = 'حذف';
+
+  static const notEnoughLetters = 'حروف کافی نیست';
+  static const notInWordList = 'این کلمه در فهرست نیست';
+
+  static const letterCorrect = 'در جای درست';
+  static const letterPresent = 'در جای نادرست';
+  static const letterAbsent = 'در کلمه نیست';
+
+  static const reward = 'جایزه';
+  static const nextLevel = 'مرحله بعد';
+  static const share = 'اشتراک‌گذاری نتیجه';
+
+  /// Standard Persian keyboard, rows listed from the right-hand key.
+  static const keyboardRows = ['ضصثقفغعهخحجچ', 'شسیبلاتنمکگ', 'ظطزرذدپوژ'];
+
+  static String level(int n) => 'مرحله ${n.fa}';
+  static String guessesLeft(int n) => '${n.fa} حدس مانده';
+  static String maxStars(int n) => 'حداکثر ${n.fa} ستاره ممکن';
+  static String guessesUsed(int used, int max) => '${used.fa} از ${max.fa} حدس';
+  static String coins(int n) => 'سکه: ${n.fa}';
+  static String levelComplete(int n) => 'مرحله ${n.fa} کامل شد!';
+  static String star(int n) => 'ستاره ${n.fa}';
+  static String lostReveal(String answer) => 'کلمه «$answer» بود';
+  static String solvedIn(int stars, int guesses) =>
+      '${_praise[stars - 1]} در ${guesses.fa} حدس';
+
+  static const _praise = ['آفرین!', 'خیلی خوب!', 'عالی!'];
+}
