@@ -17,6 +17,7 @@ class GameCubit extends Cubit<GameState> {
   final AppDatabase _db;
   Timer? _messageTimer;
   Timer? _restartTimer;
+  bool _buyingHint = false;
 
   /// Opens the first level the player has not finished yet.
   Future<void> start() async {
@@ -33,6 +34,7 @@ class GameCubit extends Cubit<GameState> {
         level: level,
         answer: _words.answerFor(_config, level),
         maxGuesses: rules.maxGuesses,
+        hintCost: _config.hintCost,
         coins: coins,
         maxStars: rules.maxStarsAfter(0),
       ),
@@ -42,7 +44,7 @@ class GameCubit extends Cubit<GameState> {
   void typeLetter(String letter) {
     if (state.status != GameStatus.playing) return;
     if (!keyboardLetters.contains(letter) ||
-        state.current.length >= state.wordLength) {
+        state.current.length >= state.freePositions.length) {
       return;
     }
     emit(state.copyWith(current: state.current + letter, clearMessage: true));
@@ -59,10 +61,10 @@ class GameCubit extends Cubit<GameState> {
 
   Future<void> submit() async {
     if (state.status != GameStatus.playing) return;
-    if (state.current.length < state.wordLength) {
+    if (state.current.length < state.freePositions.length) {
       return _flash(GameMessage.notEnoughLetters);
     }
-    final guess = state.current;
+    final guess = state.currentWord;
     if (!_words.isValidGuess(guess)) return _flash(GameMessage.notInWordList);
 
     final guesses = [...state.guesses, guess];
@@ -116,6 +118,41 @@ class GameCubit extends Cubit<GameState> {
           maxStars: rules.maxStarsAfter(guesses.length),
         ),
       );
+    }
+  }
+
+  /// Pays for a hint: reveals one more letter in its place for the rest of
+  /// the level. Does nothing (and costs nothing) if there is nothing to
+  /// reveal or the player cannot afford it. Revealing the last letter solves
+  /// the level.
+  Future<void> useHint() async {
+    if (state.status != GameStatus.playing || _buyingHint) return;
+    final position = state.hintPosition;
+    if (position == null) return _flash(GameMessage.noMoreHints);
+    _buyingHint = true;
+    try {
+      final balance = await _db.spendCoins(
+        cost: _config.hintCost,
+        startingCoins: _config.startingCoins,
+      );
+      if (isClosed) return;
+      if (balance == null) return _flash(GameMessage.notEnoughCoins);
+      final hints = {...state.hints, position: state.answer[position]};
+      final slots = state.wordLength - hints.length;
+      emit(
+        state.copyWith(
+          hints: hints,
+          coins: balance,
+          current: state.current.length > slots
+              ? state.current.substring(0, slots)
+              : state.current,
+          clearMessage: true,
+        ),
+      );
+      // Every letter revealed: the word is complete, so finish the level.
+      if (slots == 0) await submit();
+    } finally {
+      _buyingHint = false;
     }
   }
 

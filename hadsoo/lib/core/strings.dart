@@ -16,10 +16,12 @@ abstract final class Strings {
 
   static const notEnoughLetters = 'حروف کافی نیست';
   static const notInWordList = 'این کلمه در فهرست نیست';
+  static const noMoreHints = 'راهنمای بیشتری نمانده';
 
   static const letterCorrect = 'در جای درست';
   static const letterPresent = 'در جای نادرست';
   static const letterAbsent = 'در کلمه نیست';
+  static const letterHint = 'راهنما';
 
   static const reward = 'جایزه';
   static const nextLevel = 'مرحله بعد';
@@ -35,6 +37,8 @@ abstract final class Strings {
   static String coins(int n) => 'سکه: ${n.fa}';
   static String levelComplete(int n) => 'مرحله ${n.fa} کامل شد!';
   static String star(int n) => 'ستاره ${n.fa}';
+  static String notEnoughCoins(int cost) =>
+      'برای راهنما ${cost.fa} سکه لازم است';
   static String lostReveal(String answer) => 'کلمه «$answer» بود';
   static String solvedIn(int stars, int guesses) =>
       '${_praise[stars - 1]} در ${guesses.fa} حدس';

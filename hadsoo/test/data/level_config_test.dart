@@ -61,7 +61,7 @@ void main() {
   group('progression', () {
     const json = '''
     {
-      "startingCoins": 5, "toastMillis": 100, "restartMillis": 200,
+      "startingCoins": 5, "hintCost": 7, "toastMillis": 100, "restartMillis": 200,
       "bands": [
         {"fromLevel": 1, "toLevel": 3, "wordLength": 4},
         {"fromLevel": 4, "toLevel": 6, "wordLength": 5},
@@ -73,6 +73,10 @@ void main() {
       }
     }''';
     final config = LevelConfig.fromJson(json);
+
+    test('the hint cost is read from the config', () {
+      expect(config.hintCost, 7);
+    });
 
     test('word length follows the bands', () {
       expect(

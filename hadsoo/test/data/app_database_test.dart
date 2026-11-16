@@ -27,6 +27,13 @@ void main() {
     expect(await db.levelToPlay(lastLevel: 2), 2);
   });
 
+  test('spending takes coins only when the balance covers them', () async {
+    expect(await db.spendCoins(cost: 30, startingCoins: 100), 70);
+    expect(await db.spendCoins(cost: 80, startingCoins: 100), isNull);
+    expect(await db.coinBalance(startingCoins: 100), 70);
+    expect(await db.spendCoins(cost: 70, startingCoins: 100), 0);
+  });
+
   test('a win adds coins and keeps the best star count', () async {
     expect(
       await db.recordWin(level: 4, stars: 2, coins: 20, startingCoins: 100),

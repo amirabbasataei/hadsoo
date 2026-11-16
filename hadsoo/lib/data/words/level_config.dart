@@ -57,6 +57,7 @@ class LevelBand {
 class LevelConfig {
   const LevelConfig({
     required this.startingCoins,
+    required this.hintCost,
     required this.toastDuration,
     required this.restartDelay,
     required this.bands,
@@ -67,6 +68,7 @@ class LevelConfig {
     final json = jsonDecode(source) as Map<String, dynamic>;
     return LevelConfig(
       startingCoins: json['startingCoins'] as int,
+      hintCost: json['hintCost'] as int,
       toastDuration: Duration(milliseconds: json['toastMillis'] as int),
       restartDelay: Duration(milliseconds: json['restartMillis'] as int),
       bands: [
@@ -95,6 +97,9 @@ class LevelConfig {
   }
 
   final int startingCoins;
+
+  /// Coins a hint (one letter revealed in its place) costs.
+  final int hintCost;
   final Duration toastDuration;
 
   /// How long a lost level stays on screen before it restarts.

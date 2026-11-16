@@ -7,9 +7,10 @@ import '../../../core/widgets/glass_icon_button.dart';
 
 /// Back, title, hint, stats and settings buttons, then the coin pill.
 class GameTopBar extends StatelessWidget {
-  const GameTopBar({super.key, required this.coinPill});
+  const GameTopBar({super.key, required this.coinPill, required this.onHint});
 
   final Widget coinPill;
+  final VoidCallback onHint;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -46,11 +47,12 @@ class GameTopBar extends StatelessWidget {
               ),
             ),
           ),
-          const GlassIconButton(
+          GlassIconButton(
             icon: AppIcons.hint,
             label: Strings.hint,
             iconSize: 21,
             strokeWidth: 2.2,
+            onPressed: onHint,
           ),
           const GlassIconButton(
             icon: AppIcons.stats,

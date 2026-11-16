@@ -67,9 +67,22 @@ class AppDatabase extends _$AppDatabase {
       LevelResultsCompanion.insert(level: Value(level), stars: best),
     );
     final balance = await coinBalance(startingCoins: startingCoins) + coins;
-    await into(playerWallet).insertOnConflictUpdate(
-      PlayerWalletCompanion.insert(id: const Value(0), coins: balance),
-    );
+    await _saveCoins(balance);
     return balance;
   });
+
+  /// Takes [cost] coins if the balance covers it and returns the new balance,
+  /// or null (nothing spent) when the player cannot afford it.
+  Future<int?> spendCoins({required int cost, required int startingCoins}) =>
+      transaction(() async {
+        final balance = await coinBalance(startingCoins: startingCoins);
+        if (balance < cost) return null;
+        await _saveCoins(balance - cost);
+        return balance - cost;
+      });
+
+  Future<void> _saveCoins(int coins) =>
+      into(playerWallet).insertOnConflictUpdate(
+        PlayerWalletCompanion.insert(id: const Value(0), coins: coins),
+      );
 }

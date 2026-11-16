@@ -45,4 +45,38 @@ void main() {
       }
     });
   }
+
+  testWidgets('a hinted letter stays in place and typing skips it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.rtl,
+        child: Center(
+          child: GameBoard(
+            state: const GameState(
+              status: GameStatus.playing,
+              answer: 'ستاره',
+              hints: {1: 'ت'},
+              current: 'س',
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final tiles = find
+        .byType(LetterTile)
+        .evaluate()
+        .map((e) => e.widget as LetterTile);
+    final firstRow = tiles.take(5).toList();
+    expect(firstRow.map((t) => t.kind), [
+      TileKind.typed,
+      TileKind.hint,
+      TileKind.active,
+      TileKind.empty,
+      TileKind.empty,
+    ]);
+    expect(firstRow[1].letter, 'ت');
+  });
 }

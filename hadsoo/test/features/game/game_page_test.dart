@@ -14,7 +14,7 @@ import '../../helpers/fonts.dart';
 
 const _config = '''
 {
-  "startingCoins": 350, "toastMillis": 1600, "restartMillis": 3000,
+  "startingCoins": 350, "hintCost": 25, "toastMillis": 1600, "restartMillis": 3000,
   "bands": [{"fromLevel": 1, "toLevel": 2, "wordLength": 5}],
   "wordLengths": {"5": {"maxGuesses": 6, "tiers": [
     {"upToGuess": 3, "stars": 3, "coins": 30},
@@ -77,7 +77,14 @@ void main() {
     expect(find.text(Strings.level(1)), findsOneWidget);
     expect(find.text(Strings.guessesLeft(6)), findsOneWidget);
 
-    for (final letter in 'ستاره'.split('')) {
+    await tester.tap(find.bySemanticsLabel(Strings.hint));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump();
+    expect(find.text('۳۲۵'), findsOneWidget); // 350 - 25 coins
+
+    for (final letter in 'تاره'.split('')) {
       await tester.tap(key(letter));
     }
     await tester.tap(key(Strings.submit));
@@ -90,7 +97,7 @@ void main() {
     expect(find.text(Strings.levelComplete(1)), findsOneWidget);
     expect(find.text(Strings.solvedIn(3, 1)), findsOneWidget);
     expect(find.text(Strings.nextLevel), findsOneWidget);
-    expect(find.text('۳۸۰'), findsOneWidget); // 350 + 30 coins
+    expect(find.text('۳۵۵'), findsOneWidget); // 350 - 25 hint + 30 win
 
     await tester.tap(find.text(Strings.nextLevel));
     await tester.pump();

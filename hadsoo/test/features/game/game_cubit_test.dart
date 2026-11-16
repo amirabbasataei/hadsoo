@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hadsoo/data/database/app_database.dart';
@@ -10,7 +11,7 @@ import 'package:hadsoo/features/game/data/letter_state.dart';
 
 const _config = '''
 {
-  "startingCoins": 100, "toastMillis": 50, "restartMillis": 50,
+  "startingCoins": 100, "hintCost": 40, "toastMillis": 50, "restartMillis": 50,
   "bands": [{"fromLevel": 1, "toLevel": 2, "wordLength": 5}],
   "wordLengths": {"5": {"maxGuesses": 3, "tiers": [
     {"upToGuess": 1, "stars": 3, "coins": 30},
@@ -166,6 +167,132 @@ void main() {
       expect(c.state.answer, 'مهتاب');
       expect(c.state.coins, 130);
       expect(c.state.guesses, isEmpty);
+    },
+  );
+
+  blocTest<GameCubit, GameState>(
+    'a hint costs coins and reveals the first letter in its place',
+    build: () => cubit,
+    act: (c) async {
+      await c.start();
+      await c.useHint();
+    },
+    verify: (c) {
+      expect(c.state.hints, {0: 'س'});
+      expect(c.state.coins, 60);
+      expect(c.state.freePositions, [1, 2, 3, 4]);
+    },
+  );
+
+  blocTest<GameCubit, GameState>(
+    'typing fills around hinted letters and the guess uses them',
+    build: () => cubit,
+    act: (c) async {
+      await c.start();
+      await c.useHint();
+      type('تاره');
+      c.typeLetter('ب');
+      await c.submit();
+    },
+    verify: (c) {
+      expect(c.state.status, GameStatus.won);
+      expect(c.state.guesses, [_answer]);
+    },
+  );
+
+  blocTest<GameCubit, GameState>(
+    'a hint keeps working for the next rows and skips found letters',
+    build: () => cubit,
+    act: (c) async {
+      await c.start();
+      type(_wrong); // only ه is in the right place (position 4)
+      await c.submit();
+      await c.useHint();
+      await c.useHint();
+    },
+    verify: (c) {
+      expect(c.state.hints, {0: 'س', 1: 'ت'});
+      expect(c.state.coins, 20);
+      expect(c.state.current, isEmpty);
+    },
+  );
+
+  blocTest<GameCubit, GameState>(
+    'a hint trims letters that no longer fit the row',
+    build: () => cubit,
+    act: (c) async {
+      await c.start();
+      type('ستار');
+      await c.useHint();
+    },
+    verify: (c) => expect(c.state.current, 'ستار'),
+  );
+
+  blocTest<GameCubit, GameState>(
+    'a hint is refused without enough coins and spends nothing',
+    build: () => cubit,
+    act: (c) async {
+      await c.start();
+      await c.useHint();
+      await c.useHint();
+      await c.useHint();
+    },
+    verify: (c) {
+      expect(c.state.hints, hasLength(2));
+      expect(c.state.coins, 20);
+      expect(c.state.message, GameMessage.notEnoughCoins);
+    },
+  );
+
+  blocTest<GameCubit, GameState>(
+    'no hint is charged once every letter is revealed or found',
+    build: () => cubit,
+    act: (c) async {
+      await c.start();
+      type('ساحره'); // س, ه and the last letters line up; ا is not in place
+      await c.submit();
+      await c.useHint();
+    },
+    verify: (c) {
+      expect(c.state.hints, {1: 'ت'});
+      expect(c.state.coins, 60);
+    },
+  );
+
+  blocTest<GameCubit, GameState>(
+    'revealing every letter solves the level',
+    build: () => cubit,
+    setUp: () => db
+        .into(db.playerWallet)
+        .insert(PlayerWalletCompanion.insert(id: const Value(0), coins: 1000)),
+    act: (c) async {
+      await c.start();
+      for (var i = 0; i < 5; i++) {
+        await c.useHint();
+      }
+    },
+    verify: (c) async {
+      expect(c.state.status, GameStatus.won);
+      expect(c.state.guesses, [_answer]);
+      expect(c.state.reward!.stars, 3);
+      expect(c.state.coins, 830); // 1000 - 5 hints of 40 + 30 win
+      expect(await db.levelToPlay(lastLevel: 2), 2);
+    },
+  );
+
+  blocTest<GameCubit, GameState>(
+    'a new level starts without hints',
+    build: () => cubit,
+    act: (c) async {
+      await c.start();
+      await c.useHint();
+      type('تاره');
+      await c.submit();
+      c.nextLevel();
+    },
+    verify: (c) {
+      expect(c.state.hints, isEmpty);
+      expect(c.state.coins, 90); // 100 - 40 hint + 30 win
     },
   );
 

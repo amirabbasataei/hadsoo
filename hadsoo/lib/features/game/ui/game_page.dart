@@ -60,6 +60,7 @@ class _GameViewState extends State<_GameView>
           onLetter: cubit.typeLetter,
           onDelete: cubit.deleteLetter,
           onSubmit: cubit.submit,
+          onHint: cubit.useHint,
           onNext: cubit.nextLevel,
         );
       },

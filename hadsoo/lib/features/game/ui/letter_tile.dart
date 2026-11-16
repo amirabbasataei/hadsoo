@@ -8,7 +8,7 @@ import '../../../core/widgets/keycap.dart';
 import '../../../core/widgets/svg_icon.dart';
 import '../data/letter_state.dart';
 
-enum TileKind { empty, active, typed, correct, present, absent }
+enum TileKind { empty, active, typed, hint, correct, present, absent }
 
 const _soft = BoxShadow(
   color: Color.fromRGBO(10, 5, 40, .3),
@@ -66,6 +66,14 @@ const _looks = {
     null,
     dy: 3,
   ),
+  TileKind.hint: _Look(
+    AppColors.hint,
+    AppColors.hintEdge,
+    AppColors.hintInk,
+    5,
+    _soft,
+    Color.fromRGBO(255, 255, 255, .6),
+  ),
   TileKind.typed: _Look(
     AppColors.ivory,
     AppColors.ivoryEdge,
@@ -114,6 +122,7 @@ class LetterTile extends StatelessWidget {
       TileKind.correct => (AppIcons.check, 2.0, Strings.letterCorrect),
       TileKind.present => (AppIcons.ring, 2.0, Strings.letterPresent),
       TileKind.absent => (AppIcons.cross, 1.8, Strings.letterAbsent),
+      TileKind.hint => (AppIcons.hint, 2.0, Strings.letterHint),
       _ => null,
     };
     Widget tile = Semantics(

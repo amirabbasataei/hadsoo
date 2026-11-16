@@ -77,15 +77,20 @@ class GameBoard extends StatelessWidget {
       );
     }
     if (row == state.guesses.length && state.status == GameStatus.playing) {
+      final hinted = state.hints[col];
+      if (hinted != null) {
+        return LetterTile(kind: TileKind.hint, letter: hinted);
+      }
       final typed = state.current;
-      if (col < typed.length) {
+      final slot = state.freePositions.indexOf(col);
+      if (slot < typed.length) {
         return LetterTile(
           kind: TileKind.typed,
-          letter: typed[col],
-          raised: col == typed.length - 1,
+          letter: typed[slot],
+          raised: slot == typed.length - 1,
         );
       }
-      if (col == typed.length) return const LetterTile(kind: TileKind.active);
+      if (slot == typed.length) return const LetterTile(kind: TileKind.active);
     }
     return const LetterTile(kind: TileKind.empty);
   }

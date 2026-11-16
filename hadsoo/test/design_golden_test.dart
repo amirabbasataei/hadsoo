@@ -92,6 +92,7 @@ void main() {
             onLetter: (_) {},
             onDelete: () {},
             onSubmit: () {},
+            onHint: () {},
             onNext: () {},
           ),
         ),

@@ -5,7 +5,13 @@ import '../data/letter_state.dart';
 
 enum GameStatus { loading, playing, won, lost }
 
-enum GameMessage { notEnoughLetters, notInWordList, lost }
+enum GameMessage {
+  notEnoughLetters,
+  notInWordList,
+  notEnoughCoins,
+  noMoreHints,
+  lost,
+}
 
 class GameState extends Equatable {
   const GameState({
@@ -16,6 +22,8 @@ class GameState extends Equatable {
     this.guesses = const [],
     this.marks = const [],
     this.current = '',
+    this.hints = const {},
+    this.hintCost = 0,
     this.message,
     this.coins = 0,
     this.maxStars = 0,
@@ -33,6 +41,11 @@ class GameState extends Equatable {
 
   /// Letters typed for the next guess.
   final String current;
+
+  /// Letters revealed by hints, by tile position (0 is the first tile).
+  /// They stay in place in every row until the level ends.
+  final Map<int, String> hints;
+  final int hintCost;
   final GameMessage? message;
 
   /// Coin balance, including [reward] once the level is won.
@@ -46,6 +59,34 @@ class GameState extends Equatable {
 
   int get wordLength => answer.length;
   int get guessesLeft => maxGuesses - guesses.length;
+
+  /// Tile positions the player types into: all except the hinted ones.
+  List<int> get freePositions => [
+    for (var i = 0; i < wordLength; i++)
+      if (!hints.containsKey(i)) i,
+  ];
+
+  /// The word in the current row: hinted letters in place, typed ones
+  /// filling the other positions in order.
+  String get currentWord {
+    final letters = List.filled(wordLength, '');
+    hints.forEach((i, letter) => letters[i] = letter);
+    final free = freePositions;
+    for (var j = 0; j < current.length; j++) {
+      letters[free[j]] = current[j];
+    }
+    return letters.join();
+  }
+
+  /// The next position a hint can reveal: the first one that is neither
+  /// hinted yet nor already guessed in the right place. Null when none is left.
+  int? get hintPosition {
+    for (var i = 0; i < wordLength; i++) {
+      final found = marks.any((row) => row[i] == LetterState.correct);
+      if (!hints.containsKey(i) && !found) return i;
+    }
+    return null;
+  }
 
   /// Best known feedback per letter, for coloring the keyboard.
   Map<String, LetterState> get keyStates {
@@ -67,6 +108,7 @@ class GameState extends Equatable {
     List<String>? guesses,
     List<List<LetterState>>? marks,
     String? current,
+    Map<int, String>? hints,
     GameMessage? message,
     bool clearMessage = false,
     int? coins,
@@ -80,6 +122,8 @@ class GameState extends Equatable {
     guesses: guesses ?? this.guesses,
     marks: marks ?? this.marks,
     current: current ?? this.current,
+    hints: hints ?? this.hints,
+    hintCost: hintCost,
     message: clearMessage ? null : (message ?? this.message),
     coins: coins ?? this.coins,
     maxStars: maxStars ?? this.maxStars,
@@ -95,6 +139,8 @@ class GameState extends Equatable {
     guesses,
     marks,
     current,
+    hints,
+    hintCost,
     message,
     coins,
     maxStars,

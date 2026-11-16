@@ -28,6 +28,7 @@ class GameScreen extends StatelessWidget {
     required this.onLetter,
     required this.onDelete,
     required this.onSubmit,
+    required this.onHint,
     required this.onNext,
   });
 
@@ -36,6 +37,7 @@ class GameScreen extends StatelessWidget {
   final ValueChanged<String> onLetter;
   final VoidCallback onDelete;
   final VoidCallback onSubmit;
+  final VoidCallback onHint;
   final VoidCallback onNext;
 
   @override
@@ -96,7 +98,7 @@ class GameScreen extends StatelessWidget {
               top: top,
               left: 0,
               right: 0,
-              child: GameTopBar(coinPill: _coinPill(seq)),
+              child: GameTopBar(coinPill: _coinPill(seq), onHint: onHint),
             ),
             if (seq != null && reward != null) ...[
               Positioned(
@@ -167,6 +169,8 @@ class GameScreen extends StatelessWidget {
   String _messageText(GameState s) => switch (s.message!) {
     GameMessage.notEnoughLetters => Strings.notEnoughLetters,
     GameMessage.notInWordList => Strings.notInWordList,
+    GameMessage.notEnoughCoins => Strings.notEnoughCoins(s.hintCost),
+    GameMessage.noMoreHints => Strings.noMoreHints,
     GameMessage.lost => Strings.lostReveal(s.answer),
   };
 

@@ -17,6 +17,10 @@ abstract final class AppColors {
   static const amberEdge = Color(0xFFD98A12);
   static const amberInk = Color(0xFF4A2600);
 
+  static const hint = Color(0xFF9FD8FF);
+  static const hintEdge = Color(0xFF4B93D1);
+  static const hintInk = Color(0xFF0E2F52);
+
   static const absent = Color(0xFF6E6890);
   static const absentEdge = Color(0xFF4B4668);
   static const absentInk = Color(0xFFEDEBF5);
