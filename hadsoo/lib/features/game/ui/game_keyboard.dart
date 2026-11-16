@@ -61,9 +61,9 @@ class GameKeyboard extends StatelessWidget {
             _row([for (final l in rows[0].split('')) _letterKey(l)]),
             _row([for (final l in rows[1].split('')) _letterKey(l)]),
             _row([
-              _SubmitKey(onTap: onSubmit),
-              for (final l in rows[2].split('')) _letterKey(l),
               _DeleteKey(onTap: onDelete),
+              for (final l in rows[2].split('')) _letterKey(l),
+              _SubmitKey(onTap: onSubmit),
             ]),
           ],
         ),
@@ -71,10 +71,16 @@ class GameKeyboard extends StatelessWidget {
     );
   }
 
-  Widget _row(List<Widget> keys) => Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    spacing: 4,
-    children: keys,
+  /// Rows are always laid out left to right so the letters keep the same
+  /// physical positions as a standard Persian keyboard, whatever the app's
+  /// text direction.
+  Widget _row(List<Widget> keys) => Directionality(
+    textDirection: TextDirection.ltr,
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: 4,
+      children: keys,
+    ),
   );
 
   Widget _letterKey(String letter) => _LetterKey(

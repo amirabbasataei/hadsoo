@@ -27,7 +27,7 @@ abstract final class Strings {
   static const nextLevel = 'مرحله بعد';
   static const share = 'اشتراک‌گذاری نتیجه';
 
-  /// Standard Persian keyboard, rows listed from the right-hand key.
+  /// Standard Persian keyboard, rows listed from the left-hand key.
   static const keyboardRows = ['ضصثقفغعهخحجچ', 'شسیبلاتنمکگ', 'ظطزرذدپوژ'];
 
   static String level(int n) => 'مرحله ${n.fa}';
