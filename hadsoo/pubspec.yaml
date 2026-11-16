@@ -69,10 +69,10 @@ flutter_native_splash:
   android: true
   ios: false
   web: false
-  # Android 12+ can only show a flat color and a centered icon: the sky's base
-  # color and a transparent icon.
+  # Android 12+ can only show a flat color and a centered icon: white and a
+  # transparent icon.
   android_12:
-    color: "#2C2276"
-    color_dark: "#2C2276"
+    color: "#FFFFFF"
+    color_dark: "#FFFFFF"
     image: assets/splash/blank.png
     image_dark: assets/splash/blank.png

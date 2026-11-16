@@ -9,11 +9,11 @@ abstract final class AppRoutes {
   static const game = '/game';
 }
 
-GoRouter buildRouter() => GoRouter(
+GoRouter buildRouter({required Future<void> ready}) => GoRouter(
   routes: [
     GoRoute(
       path: AppRoutes.splash,
-      builder: (context, state) => const SplashPage(),
+      builder: (context, state) => SplashPage(ready: ready),
     ),
     GoRoute(
       path: AppRoutes.game,

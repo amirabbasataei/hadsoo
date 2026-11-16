@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -12,7 +14,8 @@ import '../../helpers/fonts.dart';
 
 const _gameMarker = Key('game');
 
-Future<void> _pumpSplash(WidgetTester tester) async {
+Future<void> _pumpSplash(WidgetTester tester, {Future<void>? ready}) async {
+  final appReady = ready ?? Future<void>.value();
   tester.view
     ..physicalSize = const Size(411, 914)
     ..devicePixelRatio = 1;
@@ -26,7 +29,7 @@ Future<void> _pumpSplash(WidgetTester tester) async {
         routes: [
           GoRoute(
             path: AppRoutes.splash,
-            builder: (context, state) => const SplashPage(),
+            builder: (context, state) => SplashPage(ready: appReady),
           ),
           GoRoute(
             path: AppRoutes.game,
@@ -76,5 +79,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(_gameMarker), findsOneWidget);
     expect(find.byType(SplashScreen), findsNothing);
+  });
+
+  testWidgets('waits for the app to be ready before opening the game', (
+    tester,
+  ) async {
+    final ready = Completer<void>();
+    await _pumpSplash(tester, ready: ready.future);
+
+    await tester.pump(const Duration(seconds: 6));
+    expect(find.byKey(_gameMarker), findsNothing);
+    expect(find.byType(SplashScreen), findsOneWidget);
+
+    ready.complete();
+    await tester.pumpAndSettle();
+    expect(find.byKey(_gameMarker), findsOneWidget);
   });
 }

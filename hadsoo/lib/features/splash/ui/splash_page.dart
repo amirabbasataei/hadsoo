@@ -5,9 +5,13 @@ import '../../../core/router/app_router.dart';
 import 'splash_screen.dart';
 import 'splash_timeline.dart';
 
-/// The first screen. It plays the splash once, then opens the game.
+/// The first screen. It plays the splash once and, when the app is ready,
+/// opens the game.
 class SplashPage extends StatefulWidget {
-  const SplashPage({super.key});
+  const SplashPage({super.key, required this.ready});
+
+  /// The game opens only after this completes, however short the splash.
+  final Future<void> ready;
 
   @override
   State<SplashPage> createState() => _SplashPageState();
@@ -29,7 +33,7 @@ class _SplashPageState extends State<SplashPage>
   }
 
   Future<void> _playThenLeave() async {
-    await _clock.forward();
+    await Future.wait([_clock.forward(), widget.ready]);
     if (mounted) context.go(AppRoutes.game);
   }
 

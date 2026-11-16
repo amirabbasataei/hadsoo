@@ -20,7 +20,8 @@ Future<void> main() async {
       systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
-  await setupDi();
-  runApp(const HadsoApp());
-  unawaited(getIt<AudioService>().start());
+  // The splash is drawn right away; it waits for the setup before the game.
+  final ready = setupDi();
+  runApp(HadsoApp(ready: ready));
+  unawaited(ready.then((_) => getIt<AudioService>().start()));
 }
