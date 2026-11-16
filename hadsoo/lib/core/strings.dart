@@ -27,9 +27,18 @@ abstract final class Strings {
   static const nextLevel = 'مرحله بعد';
   static const share = 'اشتراک‌گذاری نتیجه';
 
+  static const splashTagline = 'کلمه را حدس بزن، ستاره جمع کن';
+  static const splashLoading = 'در حال آماده‌سازی کلمه‌ها…';
+  static const splashLoadingLabel = 'در حال آماده‌سازی';
+  static const splashVersion = 'نسخه ۱٫۰';
+
+  /// The word the splash loader spells out, one tile per letter.
+  static const splashWord = 'ستاره';
+
   /// Standard Persian keyboard, rows listed from the left-hand key.
   static const keyboardRows = ['ضصثقفغعهخحجچ', 'شسیبلاتنمکگ', 'ظطزرذدپوژ'];
 
+  static String percent(int n) => '${n.fa}٪';
   static String level(int n) => 'مرحله ${n.fa}';
   static String guessesLeft(int n) => '${n.fa} حدس مانده';
   static String maxStars(int n) => 'حداکثر ${n.fa} ستاره ممکن';

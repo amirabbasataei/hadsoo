@@ -24,6 +24,7 @@ dev_dependencies:
   build_runner: ^2.7.0
   drift_dev: ^2.28.0
   bloc_test: ^10.0.0
+  flutter_native_splash: ^2.4.8
 
 flutter:
   uses-material-design: false
@@ -45,6 +46,8 @@ flutter:
       fonts:
         - asset: assets/fonts/Vazirmatn-Regular.ttf
           weight: 400
+        - asset: assets/fonts/Vazirmatn-SemiBold.ttf
+          weight: 600
         - asset: assets/fonts/Vazirmatn-Bold.ttf
           weight: 700
         - asset: assets/fonts/Vazirmatn-ExtraBold.ttf
@@ -54,3 +57,22 @@ flutter:
     - family: Lalezar
       fonts:
         - asset: assets/fonts/Lalezar-Regular.ttf
+
+# The native splash is the Flutter splash's first frame (assets/splash is not
+# bundled in the app). The design has a single theme, so the dark variants are
+# the same. Regenerate with: dart run flutter_native_splash:create
+flutter_native_splash:
+  background_image: assets/splash/background.png
+  background_image_dark: assets/splash/background.png
+  android_gravity: fill
+  android_min_sdk: 24
+  android: true
+  ios: false
+  web: false
+  # Android 12+ can only show a flat color and a centered icon: the sky's base
+  # color and a transparent icon.
+  android_12:
+    color: "#2C2276"
+    color_dark: "#2C2276"
+    image: assets/splash/blank.png
+    image_dark: assets/splash/blank.png

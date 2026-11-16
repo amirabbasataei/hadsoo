@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../../../core/widgets/coin_icon.dart';
+import '../../../core/widgets/sequence.dart';
 import 'win_timeline.dart';
 
 /// Coins that burst out of the reward and arc into the top-bar coin counter.

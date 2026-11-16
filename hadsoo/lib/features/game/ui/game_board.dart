@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/sequence.dart';
 import '../cubit/game_state.dart';
 import 'letter_tile.dart';
 import 'win_timeline.dart';

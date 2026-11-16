@@ -6,6 +6,7 @@ import '../../../core/strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_icons.dart';
+import '../../../core/widgets/sequence.dart';
 import '../../../core/widgets/svg_icon.dart';
 import 'win_timeline.dart';
 

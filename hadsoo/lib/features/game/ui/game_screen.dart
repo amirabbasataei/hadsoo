@@ -8,6 +8,7 @@ import '../../../core/theme/app_text.dart';
 import '../../../core/utils/persian_digits.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/coin_pill.dart';
+import '../../../core/widgets/sequence.dart';
 import '../../../core/widgets/sky_background.dart';
 import '../cubit/game_state.dart';
 import 'flying_coins.dart';

@@ -12,6 +12,7 @@ Future<void> loadAppFonts() async {
 
   await load('Vazirmatn', [
     'Vazirmatn-Regular.ttf',
+    'Vazirmatn-SemiBold.ttf',
     'Vazirmatn-Bold.ttf',
     'Vazirmatn-ExtraBold.ttf',
     'Vazirmatn-Black.ttf',

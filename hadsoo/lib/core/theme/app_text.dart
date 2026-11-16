@@ -20,9 +20,11 @@ abstract final class AppText {
     leadingDistribution: TextLeadingDistribution.even,
   );
 
+  /// Give either a [color] or a [foreground] paint (outlined or gradient text).
   static TextStyle display({
     required double size,
-    required Color color,
+    Color? color,
+    Paint? foreground,
     double height = 1,
     List<Shadow>? shadows,
   }) => TextStyle(
@@ -30,6 +32,7 @@ abstract final class AppText {
     fontSize: size,
     fontWeight: FontWeight.w400,
     color: color,
+    foreground: foreground,
     height: height,
     shadows: shadows,
     leadingDistribution: TextLeadingDistribution.even,

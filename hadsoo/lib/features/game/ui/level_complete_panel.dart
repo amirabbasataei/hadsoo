@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/coin_icon.dart';
 import '../../../core/widgets/keycap.dart';
+import '../../../core/widgets/sequence.dart';
 import '../../../core/widgets/sparkle.dart';
 import '../../../core/widgets/star_icon.dart';
 import '../../../core/utils/persian_digits.dart';

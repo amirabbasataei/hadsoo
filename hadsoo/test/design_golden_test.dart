@@ -6,6 +6,7 @@ import 'package:hadsoo/features/game/data/letter_state.dart';
 import 'package:hadsoo/features/game/ui/game_screen.dart';
 
 import 'helpers/design_comparator.dart';
+import 'helpers/design_harness.dart';
 import 'helpers/fonts.dart';
 
 const _answer = 'ستاره';
@@ -46,22 +47,6 @@ GameState _won(int stars) => _state(
   maxStars: stars,
   reward: LevelReward(stars: stars, coins: stars * 10),
 );
-
-/// flutter_test turns shadow blur off, but the design has blurred shadows. The
-/// flag must be back to its default before the test body ends.
-void designTest(
-  String description,
-  Future<void> Function(WidgetTester tester) body,
-) {
-  testWidgets(description, (tester) async {
-    debugDisableShadows = false;
-    try {
-      await body(tester);
-    } finally {
-      debugDisableShadows = true;
-    }
-  });
-}
 
 void main() {
   setUpAll(() async {
