@@ -1,4 +1,4 @@
-package com.ataei.hadsoo.hadsoo
+package com.ataei.hadsoo
 
 import io.flutter.embedding.android.FlutterActivity
 
