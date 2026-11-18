@@ -17,6 +17,10 @@ dependencies:
   drift_flutter: ^0.2.7
   audioplayers: ^6.8.1
 
+  # Ads
+  tapsell_mediation: ^1.4.0-alpha03
+  tapsell_mediation_legacy: ^1.4.0-alpha03
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
