@@ -18,6 +18,8 @@ class GameState extends Equatable {
     this.status = GameStatus.loading,
     this.level = 0,
     this.answer = '',
+    this.category = '',
+    this.categoryShown = false,
     this.maxGuesses = 6,
     this.guesses = const [],
     this.marks = const [],
@@ -35,6 +37,10 @@ class GameState extends Equatable {
   final GameStatus status;
   final int level;
   final String answer;
+
+  /// Label of the answer's category, a free hint hidden until the player asks.
+  final String category;
+  final bool categoryShown;
   final int maxGuesses;
 
   /// Submitted words and their per-letter feedback, oldest first.
@@ -112,6 +118,7 @@ class GameState extends Equatable {
 
   GameState copyWith({
     GameStatus? status,
+    bool? categoryShown,
     int? maxGuesses,
     bool? extraGuessUsed,
     List<String>? guesses,
@@ -127,6 +134,8 @@ class GameState extends Equatable {
     status: status ?? this.status,
     level: level,
     answer: answer,
+    category: category,
+    categoryShown: categoryShown ?? this.categoryShown,
     maxGuesses: maxGuesses ?? this.maxGuesses,
     guesses: guesses ?? this.guesses,
     marks: marks ?? this.marks,
@@ -146,6 +155,8 @@ class GameState extends Equatable {
     status,
     level,
     answer,
+    category,
+    categoryShown,
     maxGuesses,
     guesses,
     marks,

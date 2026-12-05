@@ -85,6 +85,7 @@ class _GameViewState extends State<_GameView>
           onDelete: cubit.deleteLetter,
           onSubmit: cubit.submit,
           onHint: cubit.useHint,
+          onShowCategory: cubit.showCategory,
           onNext: cubit.nextLevel,
           onExtraGuess: cubit.buyExtraGuess,
           onRestart: cubit.restart,

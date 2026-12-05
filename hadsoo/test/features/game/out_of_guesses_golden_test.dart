@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hadsoo/features/game/cubit/game_state.dart';
 import 'package:hadsoo/features/game/data/letter_state.dart';
@@ -6,6 +5,7 @@ import 'package:hadsoo/features/game/ui/game_screen.dart';
 
 import '../../helpers/design_harness.dart';
 import '../../helpers/fonts.dart';
+import '../../helpers/game_screen_pump.dart';
 
 const _answer = 'ستاره';
 const _sixMisses = ['پرنده', 'مهتاب', 'سفارش', 'سرباز', 'ساحره', 'ستایش'];
@@ -23,6 +23,7 @@ GameState _state({
   status: status,
   level: 12,
   answer: _answer,
+  category: 'طبیعت',
   maxGuesses: maxGuesses,
   guesses: guesses,
   marks: [for (final g in guesses) evaluateGuess(g, _answer)],
@@ -65,29 +66,7 @@ void main() {
 
   for (final MapEntry(key: name, value: state) in screens.entries) {
     designTest(name, (tester) async {
-      tester.view
-        ..physicalSize = const Size(411, 914)
-        ..devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        Directionality(
-          textDirection: TextDirection.rtl,
-          child: MediaQuery(
-            data: const MediaQueryData(size: Size(411, 914)),
-            child: GameScreen(
-              state: state,
-              onLetter: (_) {},
-              onDelete: () {},
-              onSubmit: () {},
-              onHint: () {},
-              onNext: () {},
-              onExtraGuess: () {},
-              onRestart: () {},
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
+      await pumpGameScreen(tester, state);
       await expectLater(
         find.byType(GameScreen),
         matchesGoldenFile('goldens/$name.png'),

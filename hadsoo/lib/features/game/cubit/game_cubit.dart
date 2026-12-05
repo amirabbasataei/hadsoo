@@ -30,13 +30,16 @@ class GameCubit extends Cubit<GameState> {
     if (!isClosed) _begin(level, coins);
   }
 
-  void _begin(int level, int coins) {
+  void _begin(int level, int coins, {bool categoryShown = false}) {
     final rules = _config.rulesFor(level);
+    final answer = _words.answerFor(_config, level);
     emit(
       GameState(
         status: GameStatus.playing,
         level: level,
-        answer: _words.answerFor(_config, level),
+        answer: answer,
+        category: _words.categoryOf(answer),
+        categoryShown: categoryShown,
         maxGuesses: rules.maxGuesses,
         hintCost: _config.hintCost,
         extraGuessCost: _config.extraGuessCost,
@@ -127,6 +130,13 @@ class GameCubit extends Cubit<GameState> {
     }
   }
 
+  /// Shows the word's category. It is free and stays shown for this level.
+  void showCategory() {
+    if (state.status == GameStatus.loading || state.categoryShown) return;
+    _audio.play(Sfx.button);
+    emit(state.copyWith(categoryShown: true));
+  }
+
   /// Pays for a hint: reveals one more letter in its place for the rest of
   /// the level. Does nothing (and costs nothing) if there is nothing to
   /// reveal or the player cannot afford it. Revealing the last letter solves
@@ -200,7 +210,7 @@ class GameCubit extends Cubit<GameState> {
     if (state.status != GameStatus.lost || _buying) return;
     _audio.play(Sfx.button);
     _messageTimer?.cancel();
-    _begin(state.level, state.coins);
+    _begin(state.level, state.coins, categoryShown: state.categoryShown);
   }
 
   /// Moves on after a win. Past the last level the last one is replayed.

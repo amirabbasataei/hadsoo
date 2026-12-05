@@ -44,6 +44,7 @@ flutter:
     - assets/words/guesses_6.json
     - assets/words/answers_7.json
     - assets/words/guesses_7.json
+    - assets/words/categories.json
     - assets/config/
     - assets/audio/
   fonts:

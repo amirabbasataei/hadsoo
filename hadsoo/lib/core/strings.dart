@@ -17,6 +17,7 @@ abstract final class Strings {
   static const notEnoughLetters = 'حروف کافی نیست';
   static const notInWordList = 'این کلمه در فهرست نیست';
   static const noMoreHints = 'راهنمای بیشتری نمانده';
+  static const showCategory = 'نمایش دسته';
 
   static const letterCorrect = 'در جای درست';
   static const letterPresent = 'در جای نادرست';
@@ -45,6 +46,7 @@ abstract final class Strings {
 
   static String percent(int n) => '${n.fa}٪';
   static String level(int n) => 'مرحله ${n.fa}';
+  static String category(String label) => 'دسته: $label';
   static String guessesLeft(int n) => '${n.fa} حدس مانده';
   static String maxStars(int n) => 'حداکثر ${n.fa} ستاره ممکن';
   static String guessesUsed(int used, int max) => '${used.fa} از ${max.fa} حدس';

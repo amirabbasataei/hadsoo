@@ -11,6 +11,7 @@ import '../../../core/widgets/coin_pill.dart';
 import '../../../core/widgets/sequence.dart';
 import '../../../core/widgets/sky_background.dart';
 import '../cubit/game_state.dart';
+import 'category_chip.dart';
 import 'flying_coins.dart';
 import 'game_board.dart';
 import 'game_keyboard.dart';
@@ -31,6 +32,7 @@ class GameScreen extends StatelessWidget {
     required this.onDelete,
     required this.onSubmit,
     required this.onHint,
+    required this.onShowCategory,
     required this.onNext,
     required this.onExtraGuess,
     required this.onRestart,
@@ -42,6 +44,7 @@ class GameScreen extends StatelessWidget {
   final VoidCallback onDelete;
   final VoidCallback onSubmit;
   final VoidCallback onHint;
+  final VoidCallback onShowCategory;
   final VoidCallback onNext;
   final VoidCallback onExtraGuess;
   final VoidCallback onRestart;
@@ -76,12 +79,30 @@ class GameScreen extends StatelessWidget {
                         : AppToast(_messageText(state)),
                   ),
                 ),
-                // An extra row or a short screen shrinks the board to fit.
                 Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.topCenter,
-                    child: GameBoard(state: state, sequence: seq),
+                  child: Column(
+                    children: [
+                      // An extra row or a short screen shrinks the board to
+                      // leave room for the chip under it.
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: GameBoard(state: state, sequence: seq),
+                        ),
+                      ),
+                      // The win panel shows the word, so the hint is over.
+                      Visibility(
+                        visible: state.status != GameStatus.won,
+                        maintainSize: true,
+                        maintainAnimation: true,
+                        maintainState: true,
+                        child: CategoryChip(
+                          category: state.category,
+                          shown: state.categoryShown,
+                          onShow: onShowCategory,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 if (state.status == GameStatus.lost)

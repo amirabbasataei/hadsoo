@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hadsoo/data/words/level_config.dart';
 import 'package:hadsoo/features/game/cubit/game_state.dart';
@@ -8,6 +7,7 @@ import 'package:hadsoo/features/game/ui/game_screen.dart';
 import 'helpers/design_comparator.dart';
 import 'helpers/design_harness.dart';
 import 'helpers/fonts.dart';
+import 'helpers/game_screen_pump.dart';
 
 const _answer = 'ستاره';
 
@@ -57,44 +57,13 @@ void main() {
     );
   });
 
-  Future<void> pumpScreen(
-    WidgetTester tester,
-    GameState state, {
-    double? seconds,
-  }) async {
-    tester.view
-      ..physicalSize = const Size(411, 914)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      Directionality(
-        textDirection: TextDirection.rtl,
-        child: MediaQuery(
-          data: const MediaQueryData(size: Size(411, 914)),
-          child: GameScreen(
-            state: state,
-            sequence: seconds == null ? null : AlwaysStoppedAnimation(seconds),
-            onLetter: (_) {},
-            onDelete: () {},
-            onSubmit: () {},
-            onHint: () {},
-            onNext: () {},
-            onExtraGuess: () {},
-            onRestart: () {},
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-  }
-
   Future<void> expectDesign(WidgetTester tester, String name) => expectLater(
     find.byType(GameScreen),
     matchesGoldenFile('design_reference/$name.png'),
   );
 
   designTest('gameplay matches the design', (tester) async {
-    await pumpScreen(
+    await pumpGameScreen(
       tester,
       _state(
         guesses: ['پرنده', 'مهتاب', 'ساحره'],
@@ -110,7 +79,7 @@ void main() {
     designTest('level complete with $stars stars matches the design', (
       tester,
     ) async {
-      await pumpScreen(tester, _won(stars), seconds: 6);
+      await pumpGameScreen(tester, _won(stars), seconds: 6);
       await expectDesign(tester, 'complete_$stars');
     });
   }
@@ -120,7 +89,7 @@ void main() {
     designTest(
       'level complete storyboard ${frame.key} (${frame.value} s) matches the design',
       (tester) async {
-        await pumpScreen(tester, _won(3), seconds: frame.value);
+        await pumpGameScreen(tester, _won(3), seconds: frame.value);
         await expectDesign(tester, 'storyboard_${frame.key}');
       },
     );

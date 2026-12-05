@@ -93,7 +93,7 @@ lib/
     words/           loaders for word lists and level config assets
   main.dart
 assets/
-  words/             answers_<n>.json, guesses_<n>.json (n = 3..7), fa.txt (source dictionary, not bundled)
+  words/             answers_<n>.json, guesses_<n>.json (n = 3..7), categories.json, fa.txt (source dictionary, not bundled)
   config/            levels.json
   fonts/
 ```
@@ -119,7 +119,8 @@ Do not create folders or layers that would be empty or have a single trivial fil
 
 ### Coins and hints
 - Coins are a soft currency stored locally in drift.
-- Coins are spent on hints (for example: reveal one correct letter in its position). Hint types and prices are config values. Confirm the exact hint types with the owner before implementing more than one.
+- Coins are spent on hints (for example: reveal one correct letter in its position). Hint types and prices are config values. Confirm the exact hint types with the owner before implementing another.
+- The category hint is free: a chip under the board, closed until tapped, with no effect on stars or coins. It stays open through a restart of the level, closes on the next one and is not saved.
 - Coins are earned from: finishing levels (amount depends on stars) and watching rewarded ads.
 
 ### Ads (Tapsell via `tapsell_mediation`)
@@ -185,6 +186,7 @@ Most frequent words are function words, verb forms, slang and names, which do no
 How the files are built:
 - `answers_<n>.json`: curated answers, most common first. Level N's word is the next unused answer of its length (`LevelConfig.wordIndexFor`), so reordering or editing a list changes which word a level has; do it before release only.
 - `guesses_<n>.json`: every normalized dictionary word of that length from `fa.txt` that can be typed on the keyboard. A test enforces that this is exactly the case.
+- `categories.json`: categories (id, Persian label, words), the most specific fit for each answer. Changing an answer means changing it here too; a test requires every answer in exactly one category and no label containing one of its words.
 
 ## Game logic notes
 

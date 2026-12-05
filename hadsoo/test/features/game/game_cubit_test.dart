@@ -40,12 +40,15 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     audio = _RecordingAudio();
     cubit = GameCubit(
-      const WordLists({
-        5: WordList(
-          answers: [_answer, 'مهتاب'],
-          guesses: {_answer, 'مهتاب', _wrong, 'ساحره'},
-        ),
-      }),
+      const WordLists(
+        {
+          5: WordList(
+            answers: [_answer, 'مهتاب'],
+            guesses: {_answer, 'مهتاب', _wrong, 'ساحره'},
+          ),
+        },
+        {_answer: 'آسمان', 'مهتاب': 'طبیعت'},
+      ),
       LevelConfig.fromJson(_config),
       db,
       audio,
@@ -435,6 +438,76 @@ void main() {
       expect(c.state.guesses, isEmpty);
       expect(c.state.guessesLeft, 3);
       expect(c.state.extraGuessUsed, isFalse);
+    },
+  );
+
+  blocTest<GameCubit, GameState>(
+    'the category starts hidden and showing it costs no coins or stars',
+    build: () => cubit,
+    act: (c) async {
+      await c.start();
+      expect(c.state.categoryShown, isFalse);
+      c.showCategory();
+      c.showCategory(); // already shown: no second state or sound
+    },
+    skip: 1,
+    expect: () => [
+      isA<GameState>()
+          .having((s) => s.categoryShown, 'categoryShown', isTrue)
+          .having((s) => s.category, 'category', 'آسمان')
+          .having((s) => s.coins, 'coins', 100)
+          .having((s) => s.maxStars, 'maxStars', 3),
+    ],
+    verify: (_) async {
+      expect(audio.played, [Sfx.button]);
+      expect(await db.coinBalance(startingCoins: 100), 100);
+    },
+  );
+
+  blocTest<GameCubit, GameState>(
+    'a shown category survives a restart of the level',
+    build: () => cubit,
+    act: (c) async {
+      await c.start();
+      c.showCategory();
+      for (var i = 0; i < 3; i++) {
+        type(_wrong);
+        await c.submit();
+      }
+      c.restart();
+    },
+    verify: (c) {
+      expect(c.state.status, GameStatus.playing);
+      expect(c.state.categoryShown, isTrue);
+    },
+  );
+
+  blocTest<GameCubit, GameState>(
+    'the category can be shown on a lost level',
+    build: () => cubit,
+    act: (c) async {
+      await lose(c);
+      c.showCategory();
+    },
+    verify: (c) {
+      expect(c.state.status, GameStatus.lost);
+      expect(c.state.categoryShown, isTrue);
+    },
+  );
+
+  blocTest<GameCubit, GameState>(
+    'the next level starts with its own category hidden',
+    build: () => cubit,
+    act: (c) async {
+      await c.start();
+      c.showCategory();
+      type(_answer);
+      await c.submit();
+      c.nextLevel();
+    },
+    verify: (c) {
+      expect(c.state.categoryShown, isFalse);
+      expect(c.state.category, 'طبیعت');
     },
   );
 

@@ -34,9 +34,15 @@ void main() {
     getIt
       ..registerSingleton(LevelConfig.fromJson(_config))
       ..registerSingleton(
-        const WordLists({
-          5: WordList(answers: ['ستاره', 'مهتاب'], guesses: {'ستاره', 'مهتاب'}),
-        }),
+        const WordLists(
+          {
+            5: WordList(
+              answers: ['ستاره', 'مهتاب'],
+              guesses: {'ستاره', 'مهتاب'},
+            ),
+          },
+          {'ستاره': 'طبیعت', 'مهتاب': 'طبیعت'},
+        ),
       )
       ..registerSingleton(db)
       ..registerSingleton(AudioService())
@@ -81,6 +87,10 @@ void main() {
     expect(find.text(Strings.level(1)), findsOneWidget);
     expect(find.text(Strings.guessesLeft(6)), findsOneWidget);
 
+    await tester.tap(find.text(Strings.showCategory));
+    await tester.pump();
+    expect(find.text(Strings.category('طبیعت')), findsOneWidget);
+
     await tester.tap(find.bySemanticsLabel(Strings.hint));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 200)),
@@ -108,6 +118,7 @@ void main() {
     await tester.pump();
     expect(find.text(Strings.level(2)), findsOneWidget);
     expect(find.text(Strings.levelComplete(1)), findsNothing);
+    expect(find.text(Strings.showCategory), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
   });
