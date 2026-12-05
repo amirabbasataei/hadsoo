@@ -25,7 +25,7 @@ schema; never delete the draft images in `test/mockups/goldens/`.
 
 | # | Phase | Done |
 |---|---|---|
-| 1 | Rename to «ستاره» | ☐ |
+| 1 | Rename to «ستاره» | ☑ |
 | 2 | Free category hint | ☐ |
 | 3 | Visual foundation and playing screen | ☐ |
 | 4 | Constellation data and drawing | ☐ |
