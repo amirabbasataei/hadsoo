@@ -2,7 +2,7 @@ import 'utils/persian_digits.dart';
 
 /// All user-visible Persian text lives here.
 abstract final class Strings {
-  static const appName = 'حدسو';
+  static const appName = 'ستاره';
   static const gameTitle = 'حدس کلمه';
 
   static const back = 'بازگشت';
@@ -38,7 +38,7 @@ abstract final class Strings {
   static const splashVersion = 'نسخه ۱٫۰';
 
   /// The word the splash loader spells out, one tile per letter.
-  static const splashWord = 'ستاره';
+  static const splashWord = 'روشنی';
 
   /// Standard Persian keyboard, rows listed from the left-hand key.
   static const keyboardRows = ['ضصثقفغعهخحجچ', 'شسیبلاتنمکگ', 'ظطزرذدپوژ'];

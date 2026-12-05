@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hadsoo/core/strings.dart';
 import 'package:hadsoo/core/utils/text_normalizer.dart';
 import 'package:hadsoo/data/words/level_config.dart';
 
@@ -12,6 +13,14 @@ void main() {
   final config = LevelConfig.fromJson(
     File('assets/config/levels.json').readAsStringSync(),
   );
+
+  test('the words the splash shows are not level answers', () {
+    final answers = _read(
+      'assets/words/answers_${Strings.splashWord.length}.json',
+    );
+    expect(answers, isNot(contains(Strings.splashWord)));
+    expect(answers, isNot(contains(Strings.appName)));
+  });
 
   for (final length in config.wordLengths) {
     group('$length-letter word lists', () {

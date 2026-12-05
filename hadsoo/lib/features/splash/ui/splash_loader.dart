@@ -12,7 +12,7 @@ import '../../../core/widgets/sequence.dart';
 import 'glass_box.dart';
 import 'splash_timeline.dart';
 
-/// The panel at the bottom: the word «ستاره» fills in tile by tile with the
+/// The panel at the bottom: [Strings.splashWord] fills in tile by tile with the
 /// mint flip of the game, then hops, while a percentage counts up.
 class SplashLoader extends StatelessWidget {
   const SplashLoader({super.key, required this.clock});

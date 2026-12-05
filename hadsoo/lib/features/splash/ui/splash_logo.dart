@@ -11,7 +11,7 @@ import '../../../core/widgets/sequence.dart';
 import '../../../core/widgets/sparkle.dart';
 import 'splash_timeline.dart';
 
-/// The «حدسو» wordmark: it pops in, then floats, with three sparkles on it.
+/// The app-name wordmark: it pops in, then floats, with three sparkles on it.
 class SplashLogo extends StatelessWidget {
   const SplashLogo({super.key, required this.clock});
 
@@ -36,10 +36,10 @@ class SplashLogo extends StatelessWidget {
               clipBehavior: Clip.none,
               children: [
                 const _Wordmark(),
-                Positioned(left: 8, top: 6, child: _GoldSparkle(clock: clock)),
+                Positioned(left: 4, top: -6, child: _GoldSparkle(clock: clock)),
                 const Positioned(
-                  left: 46,
-                  top: 30,
+                  left: 48,
+                  top: 14,
                   child: Sparkle(outer: 9, inner: 2, period: 2.6, delay: -1),
                 ),
                 const Positioned(
