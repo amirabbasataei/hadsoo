@@ -86,6 +86,8 @@ class _GameViewState extends State<_GameView>
           onSubmit: cubit.submit,
           onHint: cubit.useHint,
           onNext: cubit.nextLevel,
+          onExtraGuess: cubit.buyExtraGuess,
+          onRestart: cubit.restart,
         );
       },
     );

@@ -47,6 +47,11 @@ void main() {
       }
     });
 
+    test('a bought extra guess earns the last tier', () {
+      final reward = config.rulesFor(51).rewardForGuess(7);
+      expect((reward.stars, reward.coins), (1, 10));
+    });
+
     test('the star meter shows the best result still possible', () {
       final rules = config.rulesFor(51);
       expect(rules.maxStarsAfter(0), 3);
@@ -61,7 +66,7 @@ void main() {
   group('progression', () {
     const json = '''
     {
-      "startingCoins": 5, "hintCost": 7, "toastMillis": 100, "restartMillis": 200,
+      "startingCoins": 5, "hintCost": 7, "toastMillis": 100, "extraGuessCost": 9,
       "bands": [
         {"fromLevel": 1, "toLevel": 3, "wordLength": 4},
         {"fromLevel": 4, "toLevel": 6, "wordLength": 5},
@@ -97,7 +102,7 @@ void main() {
     test('values come from the config', () {
       expect(config.startingCoins, 5);
       expect(config.toastDuration, const Duration(milliseconds: 100));
-      expect(config.restartDelay, const Duration(milliseconds: 200));
+      expect(config.extraGuessCost, 9);
       expect(config.rulesFor(1).maxGuesses, 5);
     });
   });

@@ -23,6 +23,11 @@ abstract final class Strings {
   static const letterAbsent = 'در کلمه نیست';
   static const letterHint = 'راهنما';
 
+  static const outOfGuesses = 'حدس‌ها تمام شد!';
+  static const answerStillHidden = 'کلمه هنوز مخفی است';
+  static const extraGuess = 'یک حدس اضافه';
+  static const restart = 'شروع دوباره';
+
   static const reward = 'جایزه';
   static const nextLevel = 'مرحله بعد';
   static const share = 'اشتراک‌گذاری نتیجه';
@@ -48,7 +53,9 @@ abstract final class Strings {
   static String star(int n) => 'ستاره ${n.fa}';
   static String notEnoughCoins(int cost) =>
       'برای راهنما ${cost.fa} سکه لازم است';
-  static String lostReveal(String answer) => 'کلمه «$answer» بود';
+  static String extraGuessFor(int cost) => '$extraGuess، ${cost.fa} سکه';
+  static String notEnoughCoinsForExtraGuess(int cost) =>
+      'برای حدس اضافه ${cost.fa} سکه لازم است';
   static String solvedIn(int stars, int guesses) =>
       '${_praise[stars - 1]} در ${guesses.fa} حدس';
 

@@ -10,7 +10,7 @@ enum GameMessage {
   notInWordList,
   notEnoughCoins,
   noMoreHints,
-  lost,
+  notEnoughCoinsForExtraGuess,
 }
 
 class GameState extends Equatable {
@@ -24,6 +24,8 @@ class GameState extends Equatable {
     this.current = '',
     this.hints = const {},
     this.hintCost = 0,
+    this.extraGuessCost = 0,
+    this.extraGuessUsed = false,
     this.message,
     this.coins = 0,
     this.maxStars = 0,
@@ -46,6 +48,10 @@ class GameState extends Equatable {
   /// They stay in place in every row until the level ends.
   final Map<int, String> hints;
   final int hintCost;
+  final int extraGuessCost;
+
+  /// Only one extra guess can be bought per attempt.
+  final bool extraGuessUsed;
   final GameMessage? message;
 
   /// Coin balance, including [reward] once the level is won.
@@ -59,6 +65,7 @@ class GameState extends Equatable {
 
   int get wordLength => answer.length;
   int get guessesLeft => maxGuesses - guesses.length;
+  bool get canBuyExtraGuess => status == GameStatus.lost && !extraGuessUsed;
 
   /// Tile positions the player types into: all except the hinted ones.
   List<int> get freePositions => [
@@ -105,6 +112,8 @@ class GameState extends Equatable {
 
   GameState copyWith({
     GameStatus? status,
+    int? maxGuesses,
+    bool? extraGuessUsed,
     List<String>? guesses,
     List<List<LetterState>>? marks,
     String? current,
@@ -118,12 +127,14 @@ class GameState extends Equatable {
     status: status ?? this.status,
     level: level,
     answer: answer,
-    maxGuesses: maxGuesses,
+    maxGuesses: maxGuesses ?? this.maxGuesses,
     guesses: guesses ?? this.guesses,
     marks: marks ?? this.marks,
     current: current ?? this.current,
     hints: hints ?? this.hints,
     hintCost: hintCost,
+    extraGuessCost: extraGuessCost,
+    extraGuessUsed: extraGuessUsed ?? this.extraGuessUsed,
     message: clearMessage ? null : (message ?? this.message),
     coins: coins ?? this.coins,
     maxStars: maxStars ?? this.maxStars,
@@ -141,6 +152,8 @@ class GameState extends Equatable {
     current,
     hints,
     hintCost,
+    extraGuessCost,
+    extraGuessUsed,
     message,
     coins,
     maxStars,

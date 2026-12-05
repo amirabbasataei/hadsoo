@@ -27,9 +27,13 @@ class LengthRules {
   final int maxGuesses;
   final List<StarTier> tiers;
 
-  /// Reward for solving the word on the given (1-based) guess.
+  /// Reward for solving the word on the given (1-based) guess. A bought extra
+  /// guess lies past the last tier and earns that tier's reward.
   LevelReward rewardForGuess(int guessNumber) {
-    final tier = tiers.firstWhere((t) => guessNumber <= t.upToGuess);
+    final tier = tiers.firstWhere(
+      (t) => guessNumber <= t.upToGuess,
+      orElse: () => tiers.last,
+    );
     return LevelReward(stars: tier.stars, coins: tier.coins);
   }
 
@@ -59,7 +63,7 @@ class LevelConfig {
     required this.startingCoins,
     required this.hintCost,
     required this.toastDuration,
-    required this.restartDelay,
+    required this.extraGuessCost,
     required this.bands,
     required this.rules,
   });
@@ -70,7 +74,7 @@ class LevelConfig {
       startingCoins: json['startingCoins'] as int,
       hintCost: json['hintCost'] as int,
       toastDuration: Duration(milliseconds: json['toastMillis'] as int),
-      restartDelay: Duration(milliseconds: json['restartMillis'] as int),
+      extraGuessCost: json['extraGuessCost'] as int,
       bands: [
         for (final b in json['bands'] as List)
           LevelBand(
@@ -102,8 +106,8 @@ class LevelConfig {
   final int hintCost;
   final Duration toastDuration;
 
-  /// How long a lost level stays on screen before it restarts.
-  final Duration restartDelay;
+  /// Coins one more guess costs after the last one is used up.
+  final int extraGuessCost;
   final List<LevelBand> bands;
   final Map<int, LengthRules> rules;
 

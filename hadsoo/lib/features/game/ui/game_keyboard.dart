@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
 
 import '../../../core/strings.dart';
@@ -8,7 +6,9 @@ import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_icons.dart';
 import '../../../core/widgets/keycap.dart';
 import '../../../core/widgets/svg_icon.dart';
+import '../../../core/widgets/tappable.dart';
 import '../data/letter_state.dart';
+import 'bottom_tray.dart';
 
 const _keySoft = BoxShadow(
   color: Color.fromRGBO(10, 5, 40, .3),
@@ -40,33 +40,19 @@ class GameKeyboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = Strings.keyboardRows;
-    final bottom = math.max(30.0, MediaQuery.paddingOf(context).bottom);
-    return CustomPaint(
-      foregroundPainter: const InsetShadowPainter(
-        radius: 28,
-        offsetY: 1,
-        blur: 0,
-        color: Color.fromRGBO(255, 255, 255, .14),
-      ),
-      child: Container(
-        padding: EdgeInsets.fromLTRB(6, 14, 6, bottom),
-        decoration: const BoxDecoration(
-          color: AppColors.keyboardTray,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 10,
-          children: [
-            _row([for (final l in rows[0].split('')) _letterKey(l)]),
-            _row([for (final l in rows[1].split('')) _letterKey(l)]),
-            _row([
-              _DeleteKey(onTap: onDelete),
-              for (final l in rows[2].split('')) _letterKey(l),
-              _SubmitKey(onTap: onSubmit),
-            ]),
-          ],
-        ),
+    return BottomTray(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 10,
+        children: [
+          _row([for (final l in rows[0].split('')) _letterKey(l)]),
+          _row([for (final l in rows[1].split('')) _letterKey(l)]),
+          _row([
+            _DeleteKey(onTap: onDelete),
+            for (final l in rows[2].split('')) _letterKey(l),
+            _SubmitKey(onTap: onSubmit),
+          ]),
+        ],
       ),
     );
   }
@@ -168,7 +154,7 @@ class _LetterKey extends StatelessWidget {
     if (state == LetterState.absent) {
       key = Transform.translate(offset: const Offset(0, 3), child: key);
     }
-    return _Tappable(label: letter, onTap: onTap, child: key);
+    return Tappable(label: letter, onTap: onTap, child: key);
   }
 }
 
@@ -178,7 +164,7 @@ class _SubmitKey extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => _Tappable(
+  Widget build(BuildContext context) => Tappable(
     label: Strings.submit,
     onTap: onTap,
     child: Keycap(
@@ -202,7 +188,7 @@ class _DeleteKey extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => _Tappable(
+  Widget build(BuildContext context) => Tappable(
     label: Strings.delete,
     onTap: onTap,
     child: Keycap(
@@ -232,30 +218,6 @@ class _DeleteKey extends StatelessWidget {
           ),
         ],
       ),
-    ),
-  );
-}
-
-class _Tappable extends StatelessWidget {
-  const _Tappable({
-    required this.label,
-    required this.onTap,
-    required this.child,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: label,
-    excludeSemantics: true,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: child,
     ),
   );
 }

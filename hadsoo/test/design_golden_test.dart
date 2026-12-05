@@ -79,6 +79,8 @@ void main() {
             onSubmit: () {},
             onHint: () {},
             onNext: () {},
+            onExtraGuess: () {},
+            onRestart: () {},
           ),
         ),
       ),

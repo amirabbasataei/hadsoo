@@ -192,7 +192,8 @@ How the files are built:
 - Do not rely on color alone: add a second cue (icon, pattern or border) so color-blind players can tell states apart.
 - Two lists per word length: `answers` (words that can be the level word) and `valid_guesses` (a larger set a player may enter). Every answer must also be a valid guess.
 - Show a short toast when the entered word is not in `valid_guesses`; this does not consume a guess.
-- After a level ends, show the word and, if available, its meaning.
+- After a level is solved, show the word and, if available, its meaning.
+- Running out of guesses never reveals the word. The player may buy one extra guess per attempt (`extraGuessCost`; it earns the lowest reward tier) or start the same level over.
 
 ## Testing
 

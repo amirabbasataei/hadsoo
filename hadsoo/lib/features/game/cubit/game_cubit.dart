@@ -19,8 +19,9 @@ class GameCubit extends Cubit<GameState> {
   final AppDatabase _db;
   final AudioService _audio;
   Timer? _messageTimer;
-  Timer? _restartTimer;
-  bool _buyingHint = false;
+
+  /// A purchase is in progress; no second one or restart may overlap it.
+  bool _buying = false;
 
   /// Opens the first level the player has not finished yet.
   Future<void> start() async {
@@ -38,6 +39,7 @@ class GameCubit extends Cubit<GameState> {
         answer: _words.answerFor(_config, level),
         maxGuesses: rules.maxGuesses,
         hintCost: _config.hintCost,
+        extraGuessCost: _config.extraGuessCost,
         coins: coins,
         maxStars: rules.maxStarsAfter(0),
       ),
@@ -108,13 +110,9 @@ class GameCubit extends Cubit<GameState> {
           guesses: guesses,
           marks: marks,
           current: '',
-          message: GameMessage.lost,
+          clearMessage: true,
           maxStars: 0,
         ),
-      );
-      _restartTimer = Timer(
-        _config.restartDelay,
-        () => _begin(state.level, state.coins),
       );
     } else {
       _audio.play(Sfx.reveal);
@@ -134,10 +132,10 @@ class GameCubit extends Cubit<GameState> {
   /// reveal or the player cannot afford it. Revealing the last letter solves
   /// the level.
   Future<void> useHint() async {
-    if (state.status != GameStatus.playing || _buyingHint) return;
+    if (state.status != GameStatus.playing || _buying) return;
     final position = state.hintPosition;
     if (position == null) return _flash(GameMessage.noMoreHints);
-    _buyingHint = true;
+    _buying = true;
     try {
       final balance = await _db.spendCoins(
         cost: _config.hintCost,
@@ -161,8 +159,48 @@ class GameCubit extends Cubit<GameState> {
       // Every letter revealed: the word is complete, so finish the level.
       if (slots == 0) await submit();
     } finally {
-      _buyingHint = false;
+      _buying = false;
     }
+  }
+
+  /// Pays for one more guess on a lost level, keeping the board and hints.
+  Future<void> buyExtraGuess() async {
+    if (!state.canBuyExtraGuess || _buying) return;
+    _buying = true;
+    try {
+      final balance = await _db.spendCoins(
+        cost: _config.extraGuessCost,
+        startingCoins: _config.startingCoins,
+      );
+      if (isClosed) return;
+      if (balance == null) {
+        return _flash(GameMessage.notEnoughCoinsForExtraGuess);
+      }
+      _audio.play(Sfx.hint);
+      emit(
+        state.copyWith(
+          status: GameStatus.playing,
+          maxGuesses: state.maxGuesses + 1,
+          extraGuessUsed: true,
+          coins: balance,
+          maxStars: _config
+              .rulesFor(state.level)
+              .rewardForGuess(state.guesses.length + 1)
+              .stars,
+          clearMessage: true,
+        ),
+      );
+    } finally {
+      _buying = false;
+    }
+  }
+
+  /// Starts a lost level over, with the same word.
+  void restart() {
+    if (state.status != GameStatus.lost || _buying) return;
+    _audio.play(Sfx.button);
+    _messageTimer?.cancel();
+    _begin(state.level, state.coins);
   }
 
   /// Moves on after a win. Past the last level the last one is replayed.
@@ -187,7 +225,6 @@ class GameCubit extends Cubit<GameState> {
   @override
   Future<void> close() {
     _messageTimer?.cancel();
-    _restartTimer?.cancel();
     return super.close();
   }
 }

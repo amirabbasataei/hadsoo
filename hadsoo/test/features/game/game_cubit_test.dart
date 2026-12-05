@@ -12,7 +12,7 @@ import 'package:hadsoo/features/game/data/letter_state.dart';
 
 const _config = '''
 {
-  "startingCoins": 100, "hintCost": 40, "toastMillis": 50, "restartMillis": 50,
+  "startingCoins": 100, "hintCost": 40, "toastMillis": 50, "extraGuessCost": 70,
   "bands": [{"fromLevel": 1, "toLevel": 2, "wordLength": 5}],
   "wordLengths": {"5": {"maxGuesses": 3, "tiers": [
     {"upToGuess": 1, "stars": 3, "coins": 30},
@@ -58,6 +58,14 @@ void main() {
   });
 
   void type(String word) => word.split('').forEach(cubit.typeLetter);
+
+  Future<void> lose(GameCubit c) async {
+    await c.start();
+    for (var i = 0; i < 3; i++) {
+      type(_wrong);
+      await c.submit();
+    }
+  }
 
   blocTest<GameCubit, GameState>(
     'starts level 1 with the starting coins',
@@ -308,38 +316,125 @@ void main() {
   );
 
   blocTest<GameCubit, GameState>(
-    'running out of guesses loses the level, then it restarts',
+    'running out of guesses loses the level and it stays lost',
     build: () => cubit,
-    act: (c) async {
-      await c.start();
-      for (var i = 0; i < 3; i++) {
-        type(_wrong);
-        await c.submit();
-      }
-    },
+    act: lose,
+    wait: const Duration(milliseconds: 120),
     verify: (c) {
       expect(c.state.status, GameStatus.lost);
-      expect(c.state.message, GameMessage.lost);
+      expect(c.state.guesses, hasLength(3));
+      expect(c.state.message, isNull);
+      expect(c.state.canBuyExtraGuess, isTrue);
       expect(c.state.coins, 100);
     },
-    wait: const Duration(milliseconds: 20),
   );
 
   blocTest<GameCubit, GameState>(
-    'a lost level starts again after the restart delay',
+    'an extra guess costs coins and keeps the board',
+    build: () => cubit,
+    act: (c) async {
+      await lose(c);
+      await c.buyExtraGuess();
+    },
+    verify: (c) async {
+      expect(c.state.status, GameStatus.playing);
+      expect(c.state.guesses, hasLength(3));
+      expect(c.state.guessesLeft, 1);
+      expect(c.state.maxStars, 1);
+      expect(c.state.coins, 30);
+      expect(await db.coinBalance(startingCoins: 0), 30);
+    },
+  );
+
+  blocTest<GameCubit, GameState>(
+    'solving on the extra guess wins with the lowest reward',
+    build: () => cubit,
+    act: (c) async {
+      await lose(c);
+      await c.buyExtraGuess();
+      type(_answer);
+      await c.submit();
+    },
+    verify: (c) {
+      expect(c.state.status, GameStatus.won);
+      expect(c.state.reward!.stars, 1);
+      expect(c.state.coins, 40); // 100 - 70 extra guess + 10 win
+    },
+  );
+
+  blocTest<GameCubit, GameState>(
+    'only one extra guess can be bought per attempt',
+    build: () => cubit,
+    setUp: () => db
+        .into(db.playerWallet)
+        .insert(PlayerWalletCompanion.insert(id: const Value(0), coins: 1000)),
+    act: (c) async {
+      await lose(c);
+      await c.buyExtraGuess();
+      type(_wrong);
+      await c.submit();
+      await c.buyExtraGuess();
+    },
+    verify: (c) {
+      expect(c.state.status, GameStatus.lost);
+      expect(c.state.canBuyExtraGuess, isFalse);
+      expect(c.state.coins, 930);
+    },
+  );
+
+  blocTest<GameCubit, GameState>(
+    'two quick taps buy only one extra guess',
+    build: () => cubit,
+    setUp: () => db
+        .into(db.playerWallet)
+        .insert(PlayerWalletCompanion.insert(id: const Value(0), coins: 1000)),
+    act: (c) async {
+      await lose(c);
+      final first = c.buyExtraGuess();
+      await c.buyExtraGuess();
+      c.restart(); // ignored while the purchase is running
+      await first;
+    },
+    verify: (c) {
+      expect(c.state.guessesLeft, 1);
+      expect(c.state.guesses, hasLength(3));
+      expect(c.state.coins, 930);
+    },
+  );
+
+  blocTest<GameCubit, GameState>(
+    'an extra guess is refused without enough coins and spends nothing',
     build: () => cubit,
     act: (c) async {
       await c.start();
+      await c.useHint(); // leaves 60 of the 70 needed
       for (var i = 0; i < 3; i++) {
-        type(_wrong);
+        type('احره'); // ساحره around the hinted س
         await c.submit();
       }
+      await c.buyExtraGuess();
     },
-    wait: const Duration(milliseconds: 120),
+    verify: (c) {
+      expect(c.state.status, GameStatus.lost);
+      expect(c.state.message, GameMessage.notEnoughCoinsForExtraGuess);
+      expect(c.state.coins, 60);
+    },
+  );
+
+  blocTest<GameCubit, GameState>(
+    'restarting a lost level opens the same word with a clean board',
+    build: () => cubit,
+    act: (c) async {
+      await lose(c);
+      c.restart();
+    },
     verify: (c) {
       expect(c.state.status, GameStatus.playing);
       expect(c.state.level, 1);
+      expect(c.state.answer, _answer);
       expect(c.state.guesses, isEmpty);
+      expect(c.state.guessesLeft, 3);
+      expect(c.state.extraGuessUsed, isFalse);
     },
   );
 

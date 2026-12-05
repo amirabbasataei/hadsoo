@@ -17,6 +17,7 @@ import 'game_keyboard.dart';
 import 'game_top_bar.dart';
 import 'level_bar.dart';
 import 'level_complete_panel.dart';
+import 'out_of_guesses_panel.dart';
 import 'win_timeline.dart';
 
 /// The whole game screen for a given [state]. While a level is won, [sequence]
@@ -31,6 +32,8 @@ class GameScreen extends StatelessWidget {
     required this.onSubmit,
     required this.onHint,
     required this.onNext,
+    required this.onExtraGuess,
+    required this.onRestart,
   });
 
   final GameState state;
@@ -40,6 +43,8 @@ class GameScreen extends StatelessWidget {
   final VoidCallback onSubmit;
   final VoidCallback onHint;
   final VoidCallback onNext;
+  final VoidCallback onExtraGuess;
+  final VoidCallback onRestart;
 
   @override
   Widget build(BuildContext context) {
@@ -71,16 +76,27 @@ class GameScreen extends StatelessWidget {
                         : AppToast(_messageText(state)),
                   ),
                 ),
-                Center(
-                  child: GameBoard(state: state, sequence: seq),
+                // An extra row or a short screen shrinks the board to fit.
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.topCenter,
+                    child: GameBoard(state: state, sequence: seq),
+                  ),
                 ),
-                const Spacer(),
-                GameKeyboard(
-                  keyStates: state.keyStates,
-                  onLetter: onLetter,
-                  onDelete: onDelete,
-                  onSubmit: onSubmit,
-                ),
+                if (state.status == GameStatus.lost)
+                  OutOfGuessesPanel(
+                    state: state,
+                    onExtraGuess: onExtraGuess,
+                    onRestart: onRestart,
+                  )
+                else
+                  GameKeyboard(
+                    keyStates: state.keyStates,
+                    onLetter: onLetter,
+                    onDelete: onDelete,
+                    onSubmit: onSubmit,
+                  ),
               ],
             ),
             if (seq != null)
@@ -172,7 +188,8 @@ class GameScreen extends StatelessWidget {
     GameMessage.notInWordList => Strings.notInWordList,
     GameMessage.notEnoughCoins => Strings.notEnoughCoins(s.hintCost),
     GameMessage.noMoreHints => Strings.noMoreHints,
-    GameMessage.lost => Strings.lostReveal(s.answer),
+    GameMessage.notEnoughCoinsForExtraGuess =>
+      Strings.notEnoughCoinsForExtraGuess(s.extraGuessCost),
   };
 
   /// The counter, animated while coins land during the win sequence.

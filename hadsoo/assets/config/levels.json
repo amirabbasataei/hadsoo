@@ -2,7 +2,7 @@
   "startingCoins": 0,
   "hintCost": 10,
   "toastMillis": 1600,
-  "restartMillis": 3000,
+  "extraGuessCost": 20,
   "bands": [
     {
       "fromLevel": 1,
