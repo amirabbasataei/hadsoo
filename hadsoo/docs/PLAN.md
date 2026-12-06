@@ -90,9 +90,6 @@ Still open (owner must answer before release):
   `test/features/splash/native_splash_test.dart`). The splash design references
   will change; replace them after the owner approves the screenshots.
 
-The launcher icon still spells the old name until phase 11. Do not release in
-between.
-
 **Done when** no «حدسو» is left in code or docs, the word-list tests pass, and
 the splash screenshot is approved.
 
@@ -268,8 +265,7 @@ Not drafted yet: make a golden draft and get approval first, in the same session
 Draft the splash and icon as goldens first; build after approval.
 
 - Splash and wordmark in the night-sky style; regenerate the native splash.
-- New launcher icon (legacy, adaptive and monochrome) without the old name;
-  regenerate with `flutter_launcher_icons`.
+- Launcher icon (legacy, adaptive and monochrome): done, from `assets/new-logo.png`.
 - Remove the old sky, unused colors, fonts and assets. Drafts stay.
 - Settle the open decisions. Set up release signing: the build still signs with
   debug keys (keys are never committed).

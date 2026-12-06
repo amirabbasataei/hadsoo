@@ -81,16 +81,17 @@ flutter_native_splash:
     image: assets/splash/blank.png
     image_dark: assets/splash/blank.png
 
-# Launcher icon. assets/logo.png is the legacy (pre-Android 8) icon. The
-# adaptive layers in assets/launcher are the tile group cut out of the logo and
-# pre-padded to the 66dp safe zone, hence no extra inset. Neither folder is
-# bundled in the app. Regenerate with: dart run flutter_launcher_icons
+# Launcher icon. assets/new-logo.png is the legacy (pre-Android 8) icon. The
+# adaptive layers in assets/launcher are drawn from it by
+# tool/launcher/make_layers.ps1, already shrunk to the 66dp safe zone, hence no
+# extra inset. Neither folder is bundled in the app. Regenerate with:
+# dart run flutter_launcher_icons
 flutter_launcher_icons:
   android: true
   ios: false
-  image_path: assets/logo.png
+  image_path: assets/new-logo.png
   min_sdk_android: 24
-  adaptive_icon_background: "#2C2276"
+  adaptive_icon_background: "#0B1030"
   adaptive_icon_foreground: assets/launcher/foreground.png
   adaptive_icon_foreground_inset: 0
   adaptive_icon_monochrome: assets/launcher/monochrome.png

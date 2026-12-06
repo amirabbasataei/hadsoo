@@ -5,7 +5,7 @@ Guidance for Claude Code when working in this repository.
 ## Project overview
 
 A Persian (Farsi) word-guessing puzzle game for Android, played as a series of levels.
-App name: «ستاره». Keep the app name in one place and never hard-code it elsewhere: `Strings.appName` in Dart, the `app_name` string resource for the Android label. Latin identifiers keep the earlier base `hadsoo` (Dart package name, asset prefixes); only visible names changed. The Android application id (`com.ataei.hadsoo`) must be confirmed with the owner before the first release, because it cannot be changed after publishing. The launcher icon still spells the previous name until phase 11 of `docs/PLAN.md`; do not release before that.
+App name: «ستاره». Keep the app name in one place and never hard-code it elsewhere: `Strings.appName` in Dart, the `app_name` string resource for the Android label. Latin identifiers keep the earlier base `hadsoo` (Dart package name, asset prefixes); only visible names changed. The Android application id (`com.ataei.hadsoo`) must be confirmed with the owner before the first release, because it cannot be changed after publishing. The launcher icon comes from `assets/new-logo.png` (layers by `tool/launcher/make_layers.ps1`, then `dart run flutter_launcher_icons`).
 
 - Platform: Android only, built with Flutter.
 - Distribution: Cafe Bazaar only for now (Iranian app store).
