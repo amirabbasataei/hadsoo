@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../data/words/level_config.dart';
+import '../../levels/data/constellations.dart';
 import '../data/letter_state.dart';
 
 enum GameStatus { loading, playing, won, lost }
@@ -32,6 +33,8 @@ class GameState extends Equatable {
     this.coins = 0,
     this.maxStars = 0,
     this.reward,
+    this.constellation,
+    this.earned = const [],
   });
 
   final GameStatus status;
@@ -68,6 +71,11 @@ class GameState extends Equatable {
 
   /// Set when [status] is [GameStatus.won].
   final LevelReward? reward;
+
+  /// The constellation this level's star belongs to, and the stars earned on
+  /// its levels so far, the new one last (set once the level is won).
+  final Constellation? constellation;
+  final List<int> earned;
 
   int get wordLength => answer.length;
   int get guessesLeft => maxGuesses - guesses.length;
@@ -130,6 +138,7 @@ class GameState extends Equatable {
     int? coins,
     int? maxStars,
     LevelReward? reward,
+    List<int>? earned,
   }) => GameState(
     status: status ?? this.status,
     level: level,
@@ -148,6 +157,8 @@ class GameState extends Equatable {
     coins: coins ?? this.coins,
     maxStars: maxStars ?? this.maxStars,
     reward: reward ?? this.reward,
+    constellation: constellation,
+    earned: earned ?? this.earned,
   );
 
   @override
@@ -170,5 +181,7 @@ class GameState extends Equatable {
     maxStars,
     reward?.stars,
     reward?.coins,
+    constellation?.id,
+    earned,
   ];
 }

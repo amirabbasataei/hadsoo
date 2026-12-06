@@ -8,14 +8,16 @@ import 'glass_pill.dart';
 
 /// A plain struck coin in muted brass.
 class BrassCoin extends StatelessWidget {
-  const BrassCoin({super.key});
+  const BrassCoin({super.key, this.diameter = size});
 
   static const size = 15.0;
 
+  final double diameter;
+
   @override
   Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
+    width: diameter,
+    height: diameter,
     alignment: Alignment.center,
     decoration: const BoxDecoration(
       shape: BoxShape.circle,
@@ -26,8 +28,8 @@ class BrassCoin extends StatelessWidget {
       ),
     ),
     child: Container(
-      width: 9,
-      height: 9,
+      width: diameter * .6,
+      height: diameter * .6,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(color: NightColors.coinStamp),

@@ -23,6 +23,6 @@ Future<void> setupDi() async {
     ..registerLazySingleton<AppDatabase>(AppDatabase.new)
     ..registerLazySingleton<AudioService>(AudioService.new)
     ..registerFactory<GameCubit>(
-      () => GameCubit(getIt(), getIt(), getIt(), getIt()),
+      () => GameCubit(getIt(), getIt(), getIt(), getIt(), getIt()),
     );
 }

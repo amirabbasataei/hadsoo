@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-import '../../../core/widgets/coin_icon.dart';
+import '../../../core/widgets/coin_badge.dart';
 import '../../../core/widgets/sequence.dart';
 import 'win_timeline.dart';
 
@@ -19,7 +19,8 @@ class FlyingCoins extends StatelessWidget {
   final Animation<double> sequence;
   final int flights;
 
-  /// Centre of the reward coin and of the counter's coin, in screen coordinates.
+  /// Where the coins burst out and the centre of the counter's coin, in screen
+  /// coordinates.
   final Offset start;
   final Offset target;
 
@@ -53,7 +54,7 @@ class FlyingCoins extends StatelessWidget {
         child: Transform(
           alignment: Alignment.center,
           transform: Matrix4.diagonal3Values(spin, 1, 1),
-          child: const CoinIcon(size: 28, highlight: false, glow: true),
+          child: const BrassCoin(diameter: 28),
         ),
       ),
     );

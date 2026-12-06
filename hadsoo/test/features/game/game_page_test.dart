@@ -10,6 +10,8 @@ import 'package:hadsoo/data/words/word_lists.dart';
 import 'package:hadsoo/features/game/cubit/game_cubit.dart';
 import 'package:hadsoo/features/game/ui/game_keyboard.dart';
 import 'package:hadsoo/features/game/ui/game_page.dart';
+import 'package:hadsoo/features/game/ui/win_timeline.dart';
+import 'package:hadsoo/features/levels/data/constellations.dart';
 
 import '../../helpers/fonts.dart';
 
@@ -23,6 +25,12 @@ const _config = '''
     {"upToGuess": 6, "stars": 1, "coins": 10}
   ]}}
 }''';
+
+const _constellations = '''
+{"skies": [{"id": "s", "name": "n", "constellations": [
+  {"id": "c", "fromLevel": 1, "toLevel": 2,
+   "stars": [[0.2, 0.3], [0.7, 0.6]], "links": [[0, 1]]}
+]}]}''';
 
 void main() {
   late AppDatabase db;
@@ -44,10 +52,11 @@ void main() {
           {'ستاره': 'طبیعت', 'مهتاب': 'طبیعت'},
         ),
       )
+      ..registerSingleton(Constellations.fromJson(_constellations))
       ..registerSingleton(db)
       ..registerSingleton(AudioService())
       ..registerFactory<GameCubit>(
-        () => GameCubit(getIt(), getIt(), getIt(), getIt()),
+        () => GameCubit(getIt(), getIt(), getIt(), getIt(), getIt()),
       );
   });
 
@@ -56,7 +65,7 @@ void main() {
     await db.close();
   });
 
-  testWidgets('playing level 1 to a win shows the level complete panel', (
+  testWidgets('playing level 1 to a win shows the solved word, reward and next level', (
     tester,
   ) async {
     await loadAppFonts();
@@ -106,9 +115,9 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 200)),
     );
     await tester.pump();
-    await tester.pump(const Duration(seconds: 6));
+    await tester.pump(Duration(seconds: WinTimeline.duration.ceil()));
 
-    expect(find.text(Strings.levelComplete(1)), findsOneWidget);
+    expect(find.text(Strings.starsLit(1, 2)), findsOneWidget);
     expect(find.text(Strings.solvedIn(3, 1)), findsOneWidget);
     expect(find.text(Strings.nextLevel), findsOneWidget);
     expect(find.text('۳۵۵'), findsOneWidget); // 350 - 25 hint + 30 win
@@ -117,7 +126,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.text(Strings.level(2)), findsOneWidget);
-    expect(find.text(Strings.levelComplete(1)), findsNothing);
+    expect(find.text(Strings.starsLit(1, 2)), findsNothing);
     expect(find.text(Strings.showCategory), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());

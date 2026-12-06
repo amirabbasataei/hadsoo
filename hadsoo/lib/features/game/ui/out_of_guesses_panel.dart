@@ -1,16 +1,16 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../core/strings.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/night_colors.dart';
 import '../../../core/utils/persian_digits.dart';
-import '../../../core/widgets/coin_icon.dart';
-import '../../../core/widgets/keycap.dart';
+import '../../../core/widgets/coin_badge.dart';
+import '../../../core/widgets/dusk_sheet.dart';
+import '../../../core/widgets/paper_button.dart';
+import '../../../core/widgets/quiet_button.dart';
 import '../../../core/widgets/tappable.dart';
 import '../cubit/game_state.dart';
-import 'bottom_tray.dart';
-
-const _white = Color(0xFFFFFFFF);
+import 'game_keyboard.dart';
 
 /// Takes the keyboard's place once the guesses run out. The answer stays
 /// hidden: the player buys one more guess or starts the level over.
@@ -27,113 +27,87 @@ class OutOfGuessesPanel extends StatelessWidget {
   final VoidCallback onRestart;
 
   @override
-  Widget build(BuildContext context) => BottomTray(
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 22),
+  Widget build(BuildContext context) {
+    final canBuy = state.canBuyExtraGuess;
+    return DuskSheet(
+      padding: GameKeyboard.sheetPadding(context),
       // As tall as the three keyboard rows, so the board does not move.
       child: SizedBox(
-        height: 182,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              Strings.outOfGuesses,
-              textAlign: TextAlign.center,
-              style: AppText.display(size: 28, color: _white),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              Strings.answerStillHidden,
-              textAlign: TextAlign.center,
-              style: AppText.ui(
-                size: 13,
-                color: const Color.fromRGBO(255, 255, 255, .78),
+        height: GameKeyboard.keysHeight,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: [
+              const _Heading(),
+              if (canBuy)
+                Tappable(
+                  label: Strings.extraGuessFor(state.extraGuessCost),
+                  onTap: onExtraGuess,
+                  // Dimmed when the player cannot afford it; tapping then
+                  // says what it costs.
+                  child: Opacity(
+                    opacity: state.coins >= state.extraGuessCost ? 1 : .4,
+                    child: PaperButton(
+                      Strings.extraGuess,
+                      trailing: _Price(state.extraGuessCost),
+                    ),
+                  ),
+                ),
+              Tappable(
+                label: Strings.restart,
+                onTap: onRestart,
+                child: canBuy
+                    ? const QuietButton(Strings.restart)
+                    : const PaperButton(Strings.restart),
               ),
-            ),
-            const SizedBox(height: 18),
-            if (state.canBuyExtraGuess) ...[
-              _ExtraGuessButton(
-                cost: state.extraGuessCost,
-                affordable: state.coins >= state.extraGuessCost,
-                onTap: onExtraGuess,
-              ),
-              const SizedBox(height: 14),
             ],
-            _RestartButton(onTap: onRestart),
-          ],
+          ),
         ),
       ),
-    ),
+    );
+  }
+}
+
+class _Heading extends StatelessWidget {
+  const _Heading();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: 2,
+    children: [
+      Text(
+        Strings.outOfGuesses,
+        style: AppText.night(21, weight: FontWeight.w800),
+      ),
+      Text(
+        Strings.answerStillHidden,
+        style: AppText.night(12, color: NightColors.muted),
+      ),
+    ],
   );
 }
 
-/// Dimmed when the player cannot afford it; tapping then says what it costs.
-class _ExtraGuessButton extends StatelessWidget {
-  const _ExtraGuessButton({
-    required this.cost,
-    required this.affordable,
-    required this.onTap,
-  });
+class _Price extends StatelessWidget {
+  const _Price(this.cost);
 
   final int cost;
-  final bool affordable;
-  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Tappable(
-    label: Strings.extraGuessFor(cost),
-    onTap: onTap,
-    child: Opacity(
-      opacity: affordable ? 1 : .5,
-      child: Keycap(
-        height: 54,
-        radius: 16,
-        color: AppColors.coral,
-        edge: AppColors.coralEdge,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 8,
-          children: [
-            Text(
-              Strings.extraGuess,
-              style: AppText.display(size: 23, color: _white),
-            ),
-            const SizedBox(width: 6),
-            Text(
-              cost.fa,
-              style: AppText.ui(
-                size: 18,
-                weight: FontWeight.w900,
-                color: _white,
-              ),
-            ),
-            const CoinIcon(size: 26),
-          ],
+  Widget build(BuildContext context) => Row(
+    spacing: 6,
+    children: [
+      Text(
+        cost.fa,
+        style: AppText.night(
+          15,
+          color: NightColors.paperInk,
+          weight: FontWeight.w800,
         ),
       ),
-    ),
-  );
-}
-
-class _RestartButton extends StatelessWidget {
-  const _RestartButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Tappable(
-    label: Strings.restart,
-    onTap: onTap,
-    child: Keycap(
-      height: 46,
-      radius: 14,
-      color: AppColors.ivory,
-      edge: AppColors.ivoryEdge,
-      child: Text(
-        Strings.restart,
-        style: AppText.display(size: 20, color: AppColors.ink),
-      ),
-    ),
+      const BrassCoin(),
+    ],
   );
 }

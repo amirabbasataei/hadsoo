@@ -7,15 +7,22 @@ import '../../../core/utils/text_normalizer.dart';
 import '../../../data/database/app_database.dart';
 import '../../../data/words/level_config.dart';
 import '../../../data/words/word_lists.dart';
+import '../../levels/data/constellations.dart';
 import '../data/letter_state.dart';
 import 'game_state.dart';
 
 class GameCubit extends Cubit<GameState> {
-  GameCubit(this._words, this._config, this._db, this._audio)
-    : super(const GameState());
+  GameCubit(
+    this._words,
+    this._config,
+    this._constellations,
+    this._db,
+    this._audio,
+  ) : super(const GameState());
 
   final WordLists _words;
   final LevelConfig _config;
+  final Constellations _constellations;
   final AppDatabase _db;
   final AudioService _audio;
   Timer? _messageTimer;
@@ -40,6 +47,7 @@ class GameCubit extends Cubit<GameState> {
         answer: answer,
         category: _words.categoryOf(answer),
         categoryShown: categoryShown,
+        constellation: _constellations.starOf(level).constellation,
         maxGuesses: rules.maxGuesses,
         hintCost: _config.hintCost,
         extraGuessCost: _config.extraGuessCost,
@@ -89,6 +97,11 @@ class GameCubit extends Cubit<GameState> {
         coins: reward.coins,
         startingCoins: _config.startingCoins,
       );
+      final constellation = state.constellation!;
+      final earned = await _db.starsEarned(
+        fromLevel: constellation.fromLevel,
+        toLevel: constellation.toLevel,
+      );
       if (isClosed) return;
       _messageTimer?.cancel();
       _audio.play(Sfx.reveal);
@@ -102,6 +115,7 @@ class GameCubit extends Cubit<GameState> {
           coins: balance,
           maxStars: reward.stars,
           reward: reward,
+          earned: earned,
         ),
       );
     } else if (guesses.length >= state.maxGuesses) {

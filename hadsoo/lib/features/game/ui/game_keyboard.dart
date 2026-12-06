@@ -33,6 +33,26 @@ class GameKeyboard extends StatelessWidget {
     required this.onSubmit,
   });
 
+  /// Height of the three rows of keys, with their touch areas.
+  static const keysHeight = 3 * (_keyHeight + _rowGap);
+
+  /// The padding of the sheet around the keys. Panels that take the keyboard's
+  /// place use it too, so the board above does not move.
+  static EdgeInsets sheetPadding(BuildContext context) {
+    final bottom = math.max(
+      _padding.bottom,
+      MediaQuery.paddingOf(context).bottom,
+    );
+    // Each key carries half of the surrounding gaps as part of its touch
+    // area, so the sheet pads that much less.
+    return EdgeInsets.fromLTRB(
+      _padding.left - _gap / 2,
+      _padding.top - _rowGap / 2,
+      _padding.right - _gap / 2,
+      bottom - _rowGap / 2,
+    );
+  }
+
   final Map<String, LetterState> keyStates;
   final ValueChanged<String> onLetter;
   final VoidCallback onDelete;
@@ -41,19 +61,8 @@ class GameKeyboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = Strings.keyboardRows;
-    final bottom = math.max(
-      _padding.bottom,
-      MediaQuery.paddingOf(context).bottom,
-    );
     return DuskSheet(
-      // Each key carries half of the surrounding gaps as part of its touch
-      // area, so the sheet pads that much less.
-      padding: EdgeInsets.fromLTRB(
-        _padding.left - _gap / 2,
-        _padding.top - _rowGap / 2,
-        _padding.right - _gap / 2,
-        bottom - _rowGap / 2,
-      ),
+      padding: sheetPadding(context),
       child: LayoutBuilder(
         builder: (context, box) {
           final scale = math.min(1.0, box.maxWidth / _fullWidth);

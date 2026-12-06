@@ -21,6 +21,10 @@ abstract final class NightColors {
   static const sheet = Color(0xC7090B12);
   static const warning = Color(0x99E0806F);
 
+  // The quiet button beside a paper one
+  static const quietFill = Color(0x14DCE6FF);
+  static const quietBorder = Color(0x55DCE6FF);
+
   // Letter tiles
   static const typedFill = Color(0xA61A2233);
   static const typedBorder = Color(0x99DCE6FF);

@@ -11,6 +11,9 @@ Future<void> pumpGameScreen(
   GameState state, {
   Size size = const Size(411, 914),
   double? seconds,
+  VoidCallback? onNext,
+  VoidCallback? onExtraGuess,
+  VoidCallback? onRestart,
 }) async {
   tester.view
     ..physicalSize = size
@@ -29,9 +32,9 @@ Future<void> pumpGameScreen(
           onSubmit: () {},
           onHint: () {},
           onShowCategory: () {},
-          onNext: () {},
-          onExtraGuess: () {},
-          onRestart: () {},
+          onNext: onNext ?? () {},
+          onExtraGuess: onExtraGuess ?? () {},
+          onRestart: onRestart ?? () {},
         ),
       ),
     ),

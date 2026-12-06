@@ -27,7 +27,7 @@ abstract final class Strings {
 
   static const reward = 'جایزه';
   static const nextLevel = 'مرحله بعد';
-  static const share = 'اشتراک‌گذاری نتیجه';
+  static const newStar = 'ستاره تازه';
 
   static const splashTagline = 'کلمه را حدس بزن، ستاره جمع کن';
   static const splashLoading = 'در حال آماده‌سازی کلمه‌ها…';
@@ -48,8 +48,9 @@ abstract final class Strings {
   static String maxStars(int n) => 'حداکثر ${n.fa} ستاره ممکن';
   static String guessesUsed(int used, int max) => '${used.fa} از ${max.fa} حدس';
   static String coins(int n) => 'سکه: ${n.fa}';
-  static String levelComplete(int n) => 'مرحله ${n.fa} کامل شد!';
-  static String star(int n) => 'ستاره ${n.fa}';
+  static String earnedStars(int n) => '${n.fa} ستاره به دست آمد';
+  static String starsLit(int lit, int total) =>
+      '${lit.fa} از ${total.fa} ستاره این صورت فلکی روشن شد';
   static String notEnoughCoins(int cost) =>
       'برای راهنما ${cost.fa} سکه لازم است';
   static String extraGuessFor(int cost) => '$extraGuess، ${cost.fa} سکه';

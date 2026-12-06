@@ -33,7 +33,7 @@ class _GameViewState extends State<_GameView>
   /// Plays the level-complete sequence; its value is the time in seconds.
   late final AnimationController _sequence = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 5700),
+    duration: Duration(milliseconds: (WinTimeline.duration * 1000).round()),
     upperBound: WinTimeline.duration,
   );
 

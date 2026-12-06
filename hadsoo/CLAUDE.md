@@ -107,10 +107,12 @@ Do not create folders or layers that would be empty or have a single trivial fil
 
 The game is moving to a realistic night-sky look, phase by phase (`docs/PLAN.md`). The approved drafts are in `test/mockups/goldens/`; never delete them.
 
-- Colors are in `core/theme/night_colors.dart`, text uses `AppText.night`. `AppColors`, `Keycap` and the other Twilight pieces remain only for the splash and the level-complete and out-of-guesses panels; do not use them in new work.
+- Colors are in `core/theme/night_colors.dart`, text uses `AppText.night`. `AppColors`, `Keycap` and the other Twilight pieces remain only for the splash until phase 11 of `docs/PLAN.md`; do not use them in new work.
 - Backgrounds ship as JPEG images (quality 92; PNG was ten times larger) and are never computed on the phone. After changing `tool/sky/`, run `flutter test --update-goldens test/sky/sky_assets_test.dart` on Windows: it converts with `tool/sky/png_to_jpeg.ps1`.
 - Scored tiles and keys are mineral colors, each with a mark (✓ correct, ○ present, ✕ absent, bulb for a hint).
 - Keys are at least 48 high. Their width shrinks on phones narrower than the design; every screen must fit 360×640.
+- A won level has no panel. `WinTimeline` (seconds) drives it: the winning row flips and hops, the board and keyboard fade out (`PlayLayer`), and `WonView` fades in with the solved word, the stars earned, the constellation (`ConstellationPainter.ignition` lights the level's new star and draws its link) and a sheet with the reward and the next-level button; the coins fly from the reward to the top-bar badge. The sheet's button works only once `WinTimeline.sheetDone` has passed. There is no share button until the owner asks for sharing.
+- A lost level keeps the board and puts `OutOfGuessesPanel` where the keyboard was, with exactly the keyboard's height (`GameKeyboard.sheetPadding`, `keysHeight`) so the board does not move.
 - The top bar shows only buttons that lead somewhere (stats and settings are hidden until those screens exist). The back button stays inert until the sky map exists.
 
 ## Constellations

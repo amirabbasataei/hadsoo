@@ -3,10 +3,11 @@ import 'package:flutter/widgets.dart';
 import '../../../core/audio/audio_service.dart';
 import '../../../core/utils/keyframes.dart';
 
-/// Timing of the level-complete sequence, in seconds. Percentages are those of
-/// the design's 7.5 s demo loop; the real sequence ends at about 5.6 s.
+/// Timing of the level-complete sequence, in seconds: the winning row flips
+/// and hops, the board gives way to the sky, the earned stars and the level's
+/// star in the constellation light up, and the coins fly to the counter.
 abstract final class WinTimeline {
-  static const duration = 5.7;
+  static const duration = 6.9;
 
   /// Delay between tiles of the winning row.
   static const tileStagger = .12;
@@ -15,6 +16,12 @@ abstract final class WinTimeline {
 
   /// Time the winning row finishes turning edge-on and shows its new color.
   static const flipMid = .405;
+
+  /// The reward and the next-level button are there; the button works.
+  static const sheetDone = 4.6;
+
+  /// The coins start flying; the design's flight keyframes are shifted by it.
+  static const _coinsAt = 1.2;
 
   static const _flip = [
     Kf.pct(2.7, 0),
@@ -32,69 +39,45 @@ abstract final class WinTimeline {
   static double hop(double t, int tile) =>
       sampleKeyframes(t, _hop, delay: tile * tileStagger);
 
-  static double dim(double t) =>
-      sampleKeyframes(t, const [Kf.pct(19, 0), Kf.pct(23, 1)]);
+  /// The board, the hint chip and the keyboard fade away once the row hopped.
+  static double playOpacity(double t) =>
+      sampleKeyframes(t, const [Kf(2.1, 1), Kf(2.7, 0)]);
 
-  static double panelOpacity(double t) =>
-      sampleKeyframes(t, const [Kf.pct(20, 0), Kf.pct(23.5, 1)]);
-  static double panelDy(double t) => sampleKeyframes(t, const [
-    Kf.pct(20, 60),
-    Kf.pct(23.5, -6),
-    Kf.pct(25.5, 2),
-    Kf.pct(27, 0),
-  ]);
-  static double panelScale(double t) => sampleKeyframes(t, const [
-    Kf.pct(20, .7),
-    Kf.pct(23.5, 1.04),
-    Kf.pct(25.5, .99),
-    Kf.pct(27, 1),
-  ]);
+  static double skyOpacity(double t) =>
+      sampleKeyframes(t, const [Kf(2.3, 0), Kf(2.9, 1)]);
 
-  static double raysOpacity(double t) =>
-      sampleKeyframes(t, const [Kf.pct(22, 0), Kf.pct(28, 1)]);
-  static double raysScale(double t) =>
-      sampleKeyframes(t, const [Kf.pct(22, .4), Kf.pct(28, 1)]);
+  /// Heading and solved word rise in one after another.
+  static double riseOpacity(double t, int step) => sampleKeyframes(t, const [
+    Kf(2.5, 0),
+    Kf(3, 1),
+  ], delay: step * .1);
+  static double riseDy(double t, int step) => sampleKeyframes(t, const [
+    Kf(2.5, 14),
+    Kf(3, 0),
+  ], delay: step * .1);
 
+  /// An earned star drops in and settles; its bell rings as it lands.
   static double starOpacity(double t, int i) => sampleKeyframes(t, const [
-    Kf.pct(26.7, 0),
-    Kf.pct(30.7, 1),
-  ], delay: i * starStagger);
-  static double starDy(double t, int i) => sampleKeyframes(t, const [
-    Kf.pct(26.7, -160),
-    Kf.pct(30.7, 0),
+    Kf(3.1, 0),
+    Kf(3.3, 1),
   ], delay: i * starStagger);
   static double starScale(double t, int i) => sampleKeyframes(t, const [
-    Kf.pct(26.7, 2.4),
-    Kf.pct(30.7, .86),
-    Kf.pct(32, 1.16),
-    Kf.pct(33.3, 1),
+    Kf(3.1, 2),
+    Kf(3.35, .9),
+    Kf(3.5, 1.12),
+    Kf(3.6, 1),
   ], delay: i * starStagger);
-  static double starDegrees(double t, int i) => sampleKeyframes(t, const [
-    Kf.pct(26.7, -140),
-    Kf.pct(30.7, 6),
-    Kf.pct(32, -3),
-    Kf.pct(33.3, 0),
-  ], delay: i * starStagger);
-  static double burstOpacity(double t, int i) => sampleKeyframes(t, const [
-    Kf.pct(30.5, 0),
-    Kf.pct(31, 1),
-    Kf.pct(36, 0),
-  ], delay: i * starStagger);
-  static double burstScale(double t, int i) => sampleKeyframes(t, const [
-    Kf.pct(30.5, .3),
-    Kf.pct(31, .6),
-    Kf.pct(36, 1.8),
-  ], delay: i * starStagger);
+  static double starLanding(int i) => 3.35 + i * starStagger;
 
-  /// Heading, solved word and reward rise in one after another.
-  static double riseOpacity(double t, int step) => sampleKeyframes(t, const [
-    Kf.pct(38.7, 0),
-    Kf.pct(41.3, 1),
-  ], delay: step * .06);
-  static double riseDy(double t, int step) => sampleKeyframes(t, const [
-    Kf.pct(38.7, 14),
-    Kf.pct(41.3, 0),
-  ], delay: step * .06);
+  /// 0..1: the new star of the constellation lights and its link is drawn.
+  static double ignition(double t) =>
+      sampleKeyframes(t, const [Kf(3.4, 0, Curves.linear), Kf(4.2, 1)]);
+
+  /// The reward and the button rise from the bottom edge.
+  static double sheetOpacity(double t) =>
+      sampleKeyframes(t, const [Kf(4.1, 0), Kf(4.6, 1)]);
+  static double sheetDy(double t) =>
+      sampleKeyframes(t, const [Kf(4.1, 40), Kf(4.6, 0)]);
 
   /// Coins to fly: two per star.
   static int flights(int stars) => stars * 2;
@@ -108,28 +91,28 @@ abstract final class WinTimeline {
         const Kf.pct(42.7, 0),
         Kf.pct(46, burstX, const Cubic(.55, 0, .85, .45)),
         Kf.pct(55.3, targetX),
-      ], delay: i * coinStagger);
+      ], delay: _coinsAt + i * coinStagger);
   static double coinDy(double t, int i, double burstY, double targetY) =>
       sampleKeyframes(t, [
         const Kf.pct(42.7, 0),
         Kf.pct(46, burstY, const Cubic(.15, .7, .35, 1)),
         Kf.pct(55, targetY),
         Kf.pct(55.6, targetY),
-      ], delay: i * coinStagger);
+      ], delay: _coinsAt + i * coinStagger);
   static double coinScale(double t, int i) => sampleKeyframes(t, const [
     Kf.pct(42.7, .3),
     Kf.pct(46, 1.15),
     Kf.pct(55, .7),
     Kf.pct(55.6, .5),
-  ], delay: i * coinStagger);
+  ], delay: _coinsAt + i * coinStagger);
   static double coinOpacity(double t, int i) => sampleKeyframes(t, const [
     Kf.pct(42.7, 0),
     Kf.pct(44, 1),
     Kf.pct(55, 1),
     Kf.pct(55.6, 0),
-  ], delay: i * coinStagger);
+  ], delay: _coinsAt + i * coinStagger);
 
-  static double landingTime(int i) => 55.4 * .075 + i * coinStagger;
+  static double landingTime(int i) => 55.4 * .075 + _coinsAt + i * coinStagger;
 
   /// How many coins have reached the counter.
   static int landed(double t, int flights) {
@@ -144,12 +127,12 @@ abstract final class WinTimeline {
     Kf.pct(55.2, 0),
     Kf.pct(55.6, .95),
     Kf.pct(58.5, 0),
-  ], delay: i * coinStagger);
+  ], delay: _coinsAt + i * coinStagger);
   static double ringScale(double t, int i) => sampleKeyframes(t, const [
     Kf.pct(55.2, .5),
     Kf.pct(55.6, .7),
     Kf.pct(58.5, 1.9),
-  ], delay: i * coinStagger);
+  ], delay: _coinsAt + i * coinStagger);
 
   static double pillScale(double t) => sampleKeyframes(t, const [
     Kf.pct(55, 1),
@@ -165,53 +148,33 @@ abstract final class WinTimeline {
     Kf.pct(61.3, 1),
     Kf.pct(61.9, 1.18),
     Kf.pct(63, 1),
-  ]);
+  ], delay: _coinsAt);
 
   static double floatOpacity(double t) => sampleKeyframes(t, const [
     Kf.pct(61.5, 0),
     Kf.pct(63, 1),
     Kf.pct(71, 1),
     Kf.pct(75, 0),
-  ]);
+  ], delay: _coinsAt);
   static double floatDy(double t) => sampleKeyframes(t, const [
     Kf.pct(61.5, 8),
     Kf.pct(63, 0),
     Kf.pct(64.5, 0),
     Kf.pct(71, -8),
     Kf.pct(75, -18),
-  ]);
+  ], delay: _coinsAt);
   static double floatScale(double t) => sampleKeyframes(t, const [
     Kf.pct(61.5, .7),
     Kf.pct(63, 1.12),
     Kf.pct(64.5, 1),
-  ]);
-
-  /// Buttons pop in; [step] 0 is the next-level button, 1 the share button.
-  static double ctaOpacity(double t, int step) => sampleKeyframes(t, const [
-    Kf.pct(62.7, 0),
-    Kf.pct(65.3, 1),
-  ], delay: step * .08);
-  static double ctaDy(double t, int step) => sampleKeyframes(t, const [
-    Kf.pct(62.7, 12),
-    Kf.pct(65.3, 0),
-  ], delay: step * .08);
-  static double ctaScale(double t, int step) => sampleKeyframes(t, const [
-    Kf.pct(62.7, .6),
-    Kf.pct(65.3, 1.06),
-    Kf.pct(66.7, 1),
-  ], delay: step * .08);
+  ], delay: _coinsAt);
 
   /// The sounds of the sequence for a win worth [stars], as (second, sound):
-  /// the fanfare as the panel appears, a bell per star and a chime per coin
+  /// the fanfare as the sky appears, a bell per star and a chime per coin
   /// landing in the counter.
   static List<(double, Sfx)> cues(int stars) => [
-    (20 * .075, Sfx.win),
-    for (var i = 0; i < stars; i++)
-      (30.7 * .075 + i * starStagger, Sfx.star(i)),
+    (2.3, Sfx.win),
+    for (var i = 0; i < stars; i++) (starLanding(i), Sfx.star(i)),
     for (var i = 0; i < flights(stars); i++) (landingTime(i), Sfx.coin),
   ];
-
-  /// Shine sweep across the next-level button, as a percentage of the shine's width.
-  static double shine(double t) =>
-      sampleKeyframes(t, const [Kf.pct(68, -160), Kf.pct(74, 220)]);
 }

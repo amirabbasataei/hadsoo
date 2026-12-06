@@ -11,18 +11,21 @@ abstract final class StarCanvas {
     ..strokeWidth = width
     ..color = color;
 
-  /// A line between two stars that stops [gap] short of both.
+  /// A line between two stars that stops [gap] short of both. [grown] draws
+  /// only that share of it, starting from [a].
   static void link(
     Canvas canvas,
     Offset a,
     Offset b,
     Paint paint, {
     double gap = 10,
+    double grown = 1,
   }) {
     final length = (b - a).distance;
     if (length <= gap * 2) return;
     final step = (b - a) / length;
-    canvas.drawLine(a + step * gap, b - step * gap, paint);
+    final from = a + step * gap;
+    canvas.drawLine(from, Offset.lerp(from, b - step * gap, grown)!, paint);
   }
 
   /// A dotted line between two stars; [scale] shrinks the gaps and the pitch.

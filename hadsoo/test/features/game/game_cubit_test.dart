@@ -9,6 +9,7 @@ import 'package:hadsoo/data/words/word_lists.dart';
 import 'package:hadsoo/features/game/cubit/game_cubit.dart';
 import 'package:hadsoo/features/game/cubit/game_state.dart';
 import 'package:hadsoo/features/game/data/letter_state.dart';
+import 'package:hadsoo/features/levels/data/constellations.dart';
 
 const _config = '''
 {
@@ -20,6 +21,12 @@ const _config = '''
     {"upToGuess": 3, "stars": 1, "coins": 10}
   ]}}
 }''';
+
+const _constellations = '''
+{"skies": [{"id": "s", "name": "n", "constellations": [
+  {"id": "c", "fromLevel": 1, "toLevel": 2,
+   "stars": [[0.2, 0.3], [0.7, 0.6]], "links": [[0, 1]]}
+]}]}''';
 
 const _wrong = 'پرنده';
 const _answer = 'ستاره';
@@ -50,6 +57,7 @@ void main() {
         {_answer: 'آسمان', 'مهتاب': 'طبیعت'},
       ),
       LevelConfig.fromJson(_config),
+      Constellations.fromJson(_constellations),
       db,
       audio,
     );
@@ -171,6 +179,28 @@ void main() {
       expect(c.state.coins, 120);
       expect(await db.coinBalance(startingCoins: 0), 120);
       expect(await db.levelToPlay(lastLevel: 2), 2);
+    },
+  );
+
+  blocTest<GameCubit, GameState>(
+    'a win lists the stars earned so far in its constellation, the new one last',
+    build: () => cubit,
+    act: (c) async {
+      await c.start();
+      type(_answer);
+      await c.submit();
+      expect(c.state.constellation!.id, 'c');
+      expect(c.state.earned, [3]);
+      c.nextLevel();
+      expect(c.state.earned, isEmpty);
+      type(_wrong);
+      await c.submit();
+      type('مهتاب');
+      await c.submit();
+    },
+    verify: (c) {
+      expect(c.state.status, GameStatus.won);
+      expect(c.state.earned, [3, 2]);
     },
   );
 

@@ -17,6 +17,7 @@ class ConstellationPainter extends CustomPainter {
     required this.constellation,
     required this.earned,
     this.golden = false,
+    this.ignition,
   });
 
   /// The side of the square the sizes below were designed for.
@@ -27,6 +28,10 @@ class ConstellationPainter extends CustomPainter {
   /// Stars earned on each solved level, in the order they were played.
   final List<int> earned;
   final bool golden;
+
+  /// Set while the star of the level just won lights up, from 0 (still the
+  /// next star) to 1 (lit, with its link drawn). Null when no star is new.
+  final double? ignition;
 
   /// The square the constellation is laid out in: the largest one that fits.
   static Rect boxIn(Size size) {
@@ -39,14 +44,21 @@ class ConstellationPainter extends CustomPainter {
     );
   }
 
+  /// Where star [index] is in a canvas of [size].
+  static Offset starAt(Constellation constellation, int index, Size size) {
+    final box = boxIn(size);
+    final star = constellation.stars[index];
+    return box.topLeft + Offset(star.dx * box.width, star.dy * box.height);
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final box = boxIn(size);
     final scale = box.width / _designSide;
     final tone = golden ? NightColors.brass : NightColors.starBlue;
     final stars = [
-      for (final s in constellation.stars)
-        box.topLeft + Offset(s.dx * box.width, s.dy * box.height),
+      for (var i = 0; i < constellation.stars.length; i++)
+        starAt(constellation, i, size),
     ];
     final figure = constellation.figure;
     if (figure != null && earned.length >= stars.length) {
@@ -77,21 +89,28 @@ class ConstellationPainter extends CustomPainter {
       );
     }
 
+    final progress = ignition;
+    final fresh = progress == null ? -1 : earned.length - 1;
     for (final (a, b) in constellation.links) {
-      if (math.max(a, b) < earned.length) {
-        StarCanvas.link(
-          canvas,
-          stars[a],
-          stars[b],
-          StarCanvas.stroke(tone.withValues(alpha: .7), .9),
-          gap: 10 * scale,
-        );
-      } else {
+      if (math.max(a, b) >= earned.length) {
         StarCanvas.dotted(canvas, stars[a], stars[b], .55, scale: scale);
+        continue;
       }
+      final isNew = math.max(a, b) == fresh;
+      // The link to the new star grows out of the older one.
+      StarCanvas.link(
+        canvas,
+        stars[isNew ? math.min(a, b) : a],
+        stars[isNew ? fresh : b],
+        StarCanvas.stroke(tone.withValues(alpha: .7), .9),
+        gap: 10 * scale,
+        grown: isNew ? _linked(progress!) : 1,
+      );
     }
     for (var i = 0; i < stars.length; i++) {
-      if (i < earned.length) {
+      if (i == fresh) {
+        _fresh(canvas, stars[i], earned[i], scale, progress!);
+      } else if (i < earned.length) {
         _solved(canvas, stars[i], earned[i], tone, scale);
       } else if (i == earned.length) {
         _next(canvas, stars[i], scale);
@@ -100,6 +119,14 @@ class ConstellationPainter extends CustomPainter {
       }
     }
   }
+
+  /// The star lights during the first part of the ignition, the link draws
+  /// during the rest.
+  static double _lit(double ignition) =>
+      Curves.easeOut.transform((ignition / .6).clamp(0, 1));
+
+  static double _linked(double ignition) =>
+      Curves.easeInOut.transform(((ignition - .4) / .6).clamp(0, 1));
 
   void _solved(Canvas canvas, Offset at, int n, Color tone, double scale) {
     StarCanvas.star(
@@ -110,7 +137,11 @@ class ConstellationPainter extends CustomPainter {
       tone,
       spikes: n == 3,
     );
-    // One dot per star earned, so brightness is not the only cue.
+    _dots(canvas, at, n, scale);
+  }
+
+  /// One dot per star earned, so brightness is not the only cue.
+  void _dots(Canvas canvas, Offset at, int n, double scale) {
     for (var s = 0; s < n; s++) {
       canvas.drawCircle(
         at + Offset((s - (n - 1) / 2) * 6, 14) * scale,
@@ -118,6 +149,40 @@ class ConstellationPainter extends CustomPainter {
         Paint()..color = NightColors.brass,
       );
     }
+  }
+
+  /// The star of the level just won: the reticle gives way to a golden flare.
+  void _fresh(Canvas canvas, Offset at, int n, double scale, double ignition) {
+    final lit = _lit(ignition);
+    if (lit < 1) {
+      canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, 1 - lit));
+      _next(canvas, at, scale);
+      canvas.restore();
+    }
+    if (lit == 0) return;
+    for (var k = 0; k < 12; k++) {
+      final angle = k * math.pi / 6 + .26;
+      final d = Offset(math.cos(angle), math.sin(angle));
+      canvas.drawLine(
+        at + d * 18 * scale * lit,
+        at + d * (k.isEven ? 34 : 26) * scale * lit,
+        StarCanvas.stroke(NightColors.brass.withValues(alpha: .45 * lit), .8),
+      );
+    }
+    canvas.drawCircle(
+      at,
+      24 * scale * lit,
+      StarCanvas.stroke(NightColors.brass.withValues(alpha: .28 * lit), .8),
+    );
+    StarCanvas.star(
+      canvas,
+      at,
+      4.2 * scale * lit,
+      38 * scale * lit,
+      NightColors.brass,
+      spikes: true,
+    );
+    _dots(canvas, at, n, scale);
   }
 
   void _next(Canvas canvas, Offset at, double scale) {
@@ -150,5 +215,6 @@ class ConstellationPainter extends CustomPainter {
   bool shouldRepaint(ConstellationPainter old) =>
       old.constellation != constellation ||
       old.golden != golden ||
+      old.ignition != ignition ||
       !listEquals(old.earned, earned);
 }
