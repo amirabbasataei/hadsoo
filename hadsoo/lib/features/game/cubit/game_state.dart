@@ -35,6 +35,7 @@ class GameState extends Equatable {
     this.reward,
     this.constellation,
     this.earned = const [],
+    this.bonus = 0,
   });
 
   final GameStatus status;
@@ -76,6 +77,13 @@ class GameState extends Equatable {
   /// its levels so far, the new one last (set once the level is won).
   final Constellation? constellation;
   final List<int> earned;
+
+  /// Coins the win added on top of the reward, for finishing the constellation.
+  final int bonus;
+
+  /// This win lit the last star of the constellation.
+  bool get completesConstellation =>
+      status == GameStatus.won && earned.length == constellation!.stars.length;
 
   int get wordLength => answer.length;
   int get guessesLeft => maxGuesses - guesses.length;
@@ -139,6 +147,7 @@ class GameState extends Equatable {
     int? maxStars,
     LevelReward? reward,
     List<int>? earned,
+    int? bonus,
   }) => GameState(
     status: status ?? this.status,
     level: level,
@@ -159,6 +168,7 @@ class GameState extends Equatable {
     reward: reward ?? this.reward,
     constellation: constellation,
     earned: earned ?? this.earned,
+    bonus: bonus ?? this.bonus,
   );
 
   @override
@@ -183,5 +193,6 @@ class GameState extends Equatable {
     reward?.coins,
     constellation?.id,
     earned,
+    bonus,
   ];
 }

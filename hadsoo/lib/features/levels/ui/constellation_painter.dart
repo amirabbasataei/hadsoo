@@ -18,6 +18,8 @@ class ConstellationPainter extends CustomPainter {
     required this.earned,
     this.golden = false,
     this.ignition,
+    this.tracing,
+    this.revealFigure = true,
     this.scale,
   });
 
@@ -33,6 +35,14 @@ class ConstellationPainter extends CustomPainter {
   /// Set while the star of the level just won lights up, from 0 (still the
   /// next star) to 1 (lit, with its link drawn). Null when no star is new.
   final double? ignition;
+
+  /// Set while a finished constellation is traced for the player: from 0 (the
+  /// stars alone) the links are drawn one after another, then the figure fades
+  /// in, until 1. Null when it is shown as it is.
+  final double? tracing;
+
+  /// Whether a finished constellation shows its figure.
+  final bool revealFigure;
 
   /// How large stars and strokes are; 1 is the size designed for a canvas 380
   /// wide. By default it follows the canvas, so a small copy of a constellation
@@ -67,7 +77,18 @@ class ConstellationPainter extends CustomPainter {
         starAt(constellation, i, size),
     ];
     final figure = constellation.figure;
-    if (figure != null && earned.length >= stars.length) {
+    final traced = tracing;
+    final figureAlpha = traced == null ? 1.0 : ((traced - .6) / .4).clamp(0, 1);
+    if (figure != null &&
+        revealFigure &&
+        earned.length >= stars.length &&
+        figureAlpha > 0) {
+      if (figureAlpha < 1) {
+        canvas.saveLayer(
+          null,
+          Paint()..color = Color.fromRGBO(0, 0, 0, figureAlpha.toDouble()),
+        );
+      }
       final w = box.width;
       final matrix = Matrix4(
         w,
@@ -93,11 +114,29 @@ class ConstellationPainter extends CustomPainter {
         tone,
         scale,
       );
+      if (figureAlpha < 1) canvas.restore();
     }
 
     final progress = ignition;
     final fresh = progress == null ? -1 : earned.length - 1;
-    for (final (a, b) in constellation.links) {
+    final links = constellation.links;
+    for (var k = 0; k < links.length; k++) {
+      final (a, b) = links[k];
+      if (traced != null) {
+        // Drawn one after another over the first 60 % of the tracing.
+        final grown = (traced / .6 * links.length - k).clamp(0, 1);
+        if (grown > 0) {
+          StarCanvas.link(
+            canvas,
+            stars[a],
+            stars[b],
+            StarCanvas.stroke(tone.withValues(alpha: .7), .9),
+            gap: 10 * scale,
+            grown: grown.toDouble(),
+          );
+        }
+        continue;
+      }
       if (math.max(a, b) >= earned.length) {
         StarCanvas.dotted(canvas, stars[a], stars[b], .55, scale: scale);
         continue;
@@ -222,6 +261,8 @@ class ConstellationPainter extends CustomPainter {
       old.constellation != constellation ||
       old.golden != golden ||
       old.ignition != ignition ||
+      old.tracing != tracing ||
+      old.revealFigure != revealFigure ||
       old.scale != scale ||
       !listEquals(old.earned, earned);
 }

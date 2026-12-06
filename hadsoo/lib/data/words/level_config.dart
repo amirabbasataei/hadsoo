@@ -64,6 +64,9 @@ class LevelConfig {
     required this.hintCost,
     required this.toastDuration,
     required this.extraGuessCost,
+    required this.constellationReward,
+    required this.goldenReward,
+    required this.goldenPercent,
     required this.bands,
     required this.rules,
   });
@@ -75,6 +78,9 @@ class LevelConfig {
       hintCost: json['hintCost'] as int,
       toastDuration: Duration(milliseconds: json['toastMillis'] as int),
       extraGuessCost: json['extraGuessCost'] as int,
+      constellationReward: json['constellationReward'] as int,
+      goldenReward: json['goldenReward'] as int,
+      goldenPercent: json['goldenPercent'] as int,
       bands: [
         for (final b in json['bands'] as List)
           LevelBand(
@@ -108,10 +114,32 @@ class LevelConfig {
 
   /// Coins one more guess costs after the last one is used up.
   final int extraGuessCost;
+
+  /// Coins for finishing a constellation, and for a golden one (at least
+  /// [goldenPercent] of the stars it can give).
+  final int constellationReward;
+  final int goldenReward;
+  final int goldenPercent;
   final List<LevelBand> bands;
   final Map<int, LengthRules> rules;
 
+  /// The most stars a level can give.
+  static const maxStarsPerLevel = 3;
+
   int get lastLevel => bands.last.toLevel;
+
+  /// Stars a constellation of [levels] levels needs to be golden, rounded up.
+  int goldenThreshold(int levels) =>
+      (levels * maxStarsPerLevel * goldenPercent + 99) ~/ 100;
+
+  /// Whether a finished constellation with these [earned] stars is golden.
+  bool isGolden(List<int> earned) =>
+      earned.fold(0, (sum, stars) => sum + stars) >=
+      goldenThreshold(earned.length);
+
+  /// Coins for finishing a constellation with these [earned] stars.
+  int completionReward(List<int> earned) =>
+      isGolden(earned) ? goldenReward : constellationReward;
 
   Set<int> get wordLengths => {for (final b in bands) b.wordLength};
 

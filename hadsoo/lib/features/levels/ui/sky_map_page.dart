@@ -9,7 +9,9 @@ import '../cubit/sky_map_state.dart';
 import 'sky_map_screen.dart';
 
 /// The first screen after the splash: the sky map. It opens the level the
-/// player is on, and reads the progress again when the player comes back.
+/// player is on, and reads the progress again when the player comes back. A
+/// level that finished a constellation sends back its id, and the map reveals
+/// it.
 class SkyMapPage extends StatelessWidget {
   const SkyMapPage({super.key});
 
@@ -31,9 +33,13 @@ class _SkyMapView extends StatelessWidget {
         state: state,
         wordOf: cubit.wordOf,
         onPlay: () async {
-          await context.push(AppRoutes.gameFor(state.level));
-          cubit.load();
+          final finished = await context.push<String>(
+            AppRoutes.gameFor(state.level),
+          );
+          cubit.load(finished: finished);
         },
+        onContinue: cubit.load,
+        onAlbum: () => context.push(AppRoutes.album),
       ),
     );
   }

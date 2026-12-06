@@ -13,7 +13,7 @@ import 'package:hadsoo/features/levels/data/constellations.dart';
 
 const _config = '''
 {
-  "startingCoins": 100, "hintCost": 40, "toastMillis": 50, "extraGuessCost": 70,
+  "startingCoins": 100, "hintCost": 40, "toastMillis": 50, "extraGuessCost": 70, "constellationReward": 50, "goldenReward": 100, "goldenPercent": 80,
   "bands": [{"fromLevel": 1, "toLevel": 2, "wordLength": 5}],
   "wordLengths": {"5": {"maxGuesses": 3, "tiers": [
     {"upToGuess": 1, "stars": 3, "coins": 30},
@@ -201,6 +201,34 @@ void main() {
     verify: (c) {
       expect(c.state.status, GameStatus.won);
       expect(c.state.earned, [3, 2]);
+    },
+  );
+
+  blocTest<GameCubit, GameState>(
+    'the last level of a constellation pays the completion bonus once and '
+    'leaves the next step to the sky map',
+    build: () => cubit,
+    act: (c) async {
+      await c.start(1);
+      type(_answer);
+      await c.submit();
+      expect(c.state.bonus, 0);
+      expect(c.state.completesConstellation, isFalse);
+      c.nextLevel();
+      type(_wrong);
+      await c.submit();
+      type('مهتاب');
+      await c.submit();
+      // Level 1 gave 3 stars and level 2 two: 5 of 6, golden at 80 %.
+      expect(c.state.bonus, 100);
+      expect(c.state.completesConstellation, isTrue);
+      expect(c.state.coins, 100 + 30 + 20 + 100);
+      c.nextLevel();
+    },
+    verify: (c) async {
+      expect(c.state.status, GameStatus.won);
+      expect(c.state.level, 2);
+      expect(await db.coinBalance(startingCoins: 0), 250);
     },
   );
 

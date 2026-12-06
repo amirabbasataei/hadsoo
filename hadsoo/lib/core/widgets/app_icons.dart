@@ -15,6 +15,9 @@ abstract final class AppIcons {
     'M3 5h12l7 7-7 7H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z',
     'M8 9.5l5 5M13 9.5l-5 5',
   ]);
+  static const album = SvgIconData([
+    'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  ]);
   static const share = SvgIconData([
     'M12 15V3M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5',
   ]);

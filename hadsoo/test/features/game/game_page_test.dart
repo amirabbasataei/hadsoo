@@ -17,7 +17,7 @@ import '../../helpers/fonts.dart';
 
 const _config = '''
 {
-  "startingCoins": 350, "hintCost": 25, "toastMillis": 1600, "extraGuessCost": 20,
+  "startingCoins": 350, "hintCost": 25, "toastMillis": 1600, "extraGuessCost": 20, "constellationReward": 50, "goldenReward": 100, "goldenPercent": 80,
   "bands": [{"fromLevel": 1, "toLevel": 2, "wordLength": 5}],
   "wordLengths": {"5": {"maxGuesses": 6, "tiers": [
     {"upToGuess": 3, "stars": 3, "coins": 30},

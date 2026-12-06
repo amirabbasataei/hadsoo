@@ -23,9 +23,10 @@ class GamePage extends StatelessWidget {
   );
 }
 
-/// Back, and the Android back button, return to the sky map.
-void _back(BuildContext context) =>
-    context.canPop() ? context.pop() : context.go(AppRoutes.map);
+/// Back, and the Android back button, return to the sky map. [finished] names
+/// a constellation this level has just completed, for the map to show.
+void _back(BuildContext context, [String? finished]) =>
+    context.canPop() ? context.pop(finished) : context.go(AppRoutes.map);
 
 class _GameView extends StatefulWidget {
   const _GameView({required this.audio});
@@ -95,7 +96,9 @@ class _GameViewState extends State<_GameView>
           onBack: () => _back(context),
           onHint: cubit.useHint,
           onShowCategory: cubit.showCategory,
-          onNext: cubit.nextLevel,
+          onNext: () => state.completesConstellation
+              ? _back(context, state.constellation!.id)
+              : cubit.nextLevel(),
           onExtraGuess: cubit.buyExtraGuess,
           onRestart: cubit.restart,
         );

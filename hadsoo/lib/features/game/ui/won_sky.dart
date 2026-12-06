@@ -122,6 +122,8 @@ class WonSky extends StatelessWidget {
                         constellation: constellation,
                         earned: earned,
                         ignition: ignition,
+                        // The sky map reveals the figure of a finished one.
+                        revealFigure: false,
                       ),
                     ),
                     Positioned(

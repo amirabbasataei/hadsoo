@@ -49,6 +49,7 @@ class SkyMapCanvas extends StatelessWidget {
     required this.state,
     required this.onPlay,
     required this.onSolved,
+    this.tracing,
   });
 
   final SkyMapState state;
@@ -56,6 +57,9 @@ class SkyMapCanvas extends StatelessWidget {
 
   /// Called with the level of the solved star that was tapped.
   final ValueChanged<int> onSolved;
+
+  /// How far a constellation just finished has been traced, from 0 to 1.
+  final double? tracing;
 
   @override
   Widget build(BuildContext context) {
@@ -122,10 +126,12 @@ class SkyMapCanvas extends StatelessWidget {
                 painter: ConstellationPainter(
                   constellation: current,
                   earned: state.earned,
+                  golden: state.completed && state.golden,
+                  tracing: state.completed ? tracing : null,
                 ),
               ),
             ),
-            if (!state.finished)
+            if (!state.finished && !state.completed)
               _LevelLabel(
                 level: state.level,
                 star: star,

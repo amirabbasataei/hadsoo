@@ -47,6 +47,20 @@ void main() {
       }
     });
 
+    test('a constellation is golden from 80 % of its stars, rounded up', () {
+      expect(config.goldenThreshold(10), 24);
+      expect(config.goldenThreshold(12), 29);
+      expect(config.isGolden([3, 3, 3, 3, 3, 3, 3, 3, 0, 0]), isTrue);
+      expect(config.isGolden([3, 3, 3, 3, 3, 3, 3, 2, 0, 0]), isFalse);
+      expect(config.isGolden(List.filled(12, 2)), isFalse);
+      expect(config.isGolden([...List.filled(5, 3), ...List.filled(7, 2)]), isTrue);
+    });
+
+    test('finishing a constellation pays 50 coins, a golden one 100', () {
+      expect(config.completionReward(List.filled(10, 1)), 50);
+      expect(config.completionReward(List.filled(10, 3)), 100);
+    });
+
     test('a bought extra guess earns the last tier', () {
       final reward = config.rulesFor(51).rewardForGuess(7);
       expect((reward.stars, reward.coins), (1, 10));
@@ -66,7 +80,7 @@ void main() {
   group('progression', () {
     const json = '''
     {
-      "startingCoins": 5, "hintCost": 7, "toastMillis": 100, "extraGuessCost": 9,
+      "startingCoins": 5, "hintCost": 7, "toastMillis": 100, "extraGuessCost": 9, "constellationReward": 50, "goldenReward": 100, "goldenPercent": 80,
       "bands": [
         {"fromLevel": 1, "toLevel": 3, "wordLength": 4},
         {"fromLevel": 4, "toLevel": 6, "wordLength": 5},
@@ -107,3 +121,4 @@ void main() {
     });
   });
 }
+

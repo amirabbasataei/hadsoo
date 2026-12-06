@@ -41,6 +41,9 @@ class WonView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reward = state.reward!;
+    final onward = state.completesConstellation
+        ? Strings.seeConstellation
+        : Strings.nextLevel;
     final screen = MediaQuery.sizeOf(context);
     final bottom = math.max(28.0, MediaQuery.paddingOf(context).bottom);
     return SequenceBuilder(
@@ -94,9 +97,9 @@ class WonView extends StatelessWidget {
                       IgnorePointer(
                         ignoring: t < WinTimeline.sheetDone,
                         child: Tappable(
-                          label: Strings.nextLevel,
+                          label: onward,
                           onTap: onNext,
-                          child: const PaperButton(Strings.nextLevel),
+                          child: PaperButton(onward),
                         ),
                       ),
                     ],

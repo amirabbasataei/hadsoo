@@ -21,6 +21,11 @@ class PlayerWallet extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// What a win changed: the new coin balance, the coins that finishing a
+/// constellation added to it (0 if this win did not), and the stars earned on
+/// the constellation's levels so far, the new one included.
+typedef WinResult = ({int balance, int bonus, List<int> earned});
+
 @DriftDatabase(tables: [LevelResults, PlayerWallet])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
@@ -66,12 +71,25 @@ class AppDatabase extends _$AppDatabase {
     return [for (final r in rows) r.stars];
   }
 
+  /// Stars earned on every finished level, by level.
+  Future<Map<int, int>> allStars() async => {
+    for (final r in await select(levelResults).get()) r.level: r.stars,
+  };
+
   /// Saves a win: keeps the best star count for the level and adds the coins.
-  Future<int> recordWin({
+  ///
+  /// A level that closes its constellation ([fromLevel] to [toLevel], the
+  /// level's own by default) pays [bonusFor] its stars in the same
+  /// transaction, and only the first time the level is won, so winning the last
+  /// level again never pays twice.
+  Future<WinResult> recordWin({
     required int level,
     required int stars,
     required int coins,
     required int startingCoins,
+    int? fromLevel,
+    int? toLevel,
+    int Function(List<int> earned)? bonusFor,
   }) => transaction(() async {
     final previous = await (select(
       levelResults,
@@ -82,9 +100,14 @@ class AppDatabase extends _$AppDatabase {
     await into(levelResults).insertOnConflictUpdate(
       LevelResultsCompanion.insert(level: Value(level), stars: best),
     );
-    final balance = await coinBalance(startingCoins: startingCoins) + coins;
+    final first = fromLevel ?? level, last = toLevel ?? level;
+    final earned = await starsEarned(fromLevel: first, toLevel: last);
+    final closes = previous == null && earned.length == last - first + 1;
+    final bonus = closes && bonusFor != null ? bonusFor(earned) : 0;
+    final balance =
+        await coinBalance(startingCoins: startingCoins) + coins + bonus;
     await _saveCoins(balance);
-    return balance;
+    return (balance: balance, bonus: bonus, earned: earned);
   });
 
   /// Takes [cost] coins if the balance covers it and returns the new balance,

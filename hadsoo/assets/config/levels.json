@@ -3,6 +3,9 @@
   "hintCost": 10,
   "toastMillis": 1600,
   "extraGuessCost": 20,
+  "constellationReward": 50,
+  "goldenReward": 100,
+  "goldenPercent": 80,
   "bands": [
     {
       "fromLevel": 1,

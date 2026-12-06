@@ -15,6 +15,9 @@ class SkyMapState extends Equatable {
     this.previous,
     this.previousEarned = const [],
     this.next,
+    this.completed = false,
+    this.golden = false,
+    this.reward = 0,
   });
 
   /// True once the first load is done; until then only the sky is shown.
@@ -36,6 +39,12 @@ class SkyMapState extends Equatable {
   final List<int> previousEarned;
   final Constellation? next;
 
+  /// [current] has just been finished and is shown being traced, with its name,
+  /// story, score and [reward] (the coins it paid, more if it is [golden]).
+  final bool completed;
+  final bool golden;
+  final int reward;
+
   /// Which constellation of [sky] this is, counting from 1, and how many it has.
   int get numberInSky => sky!.constellations.indexOf(current!) + 1;
   int get skySize => sky!.constellations.length;
@@ -56,5 +65,8 @@ class SkyMapState extends Equatable {
     previous?.id,
     previousEarned,
     next?.id,
+    completed,
+    golden,
+    reward,
   ];
 }

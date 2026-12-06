@@ -8,7 +8,7 @@ import 'package:hadsoo/features/levels/data/constellations.dart';
 
 const _config = '''
 {
-  "startingCoins": 100, "hintCost": 40, "toastMillis": 50, "extraGuessCost": 70,
+  "startingCoins": 100, "hintCost": 40, "toastMillis": 50, "extraGuessCost": 70, "constellationReward": 50, "goldenReward": 100, "goldenPercent": 80,
   "bands": [{"fromLevel": 1, "toLevel": 5, "wordLength": 5}],
   "wordLengths": {"5": {"maxGuesses": 6, "tiers": [
     {"upToGuess": 6, "stars": 1, "coins": 10}
@@ -116,6 +116,41 @@ void main() {
     expect(s.level, 5);
     expect(s.current!.id, 'c3');
     expect(s.earned, [2]);
+  });
+
+  test('a constellation just finished is revealed instead of the next one', () async {
+    await solve({1: 3, 2: 2});
+    await cubit.load(finished: 'c1');
+    final s = cubit.state;
+    expect(s.completed, isTrue);
+    expect(s.current!.id, 'c1');
+    expect(s.earned, [3, 2]);
+    expect(s.previous, isNull);
+    expect(s.next!.id, 'c2');
+    // 5 of 6 stars is golden at 80 %, and golden pays double.
+    expect(s.golden, isTrue);
+    expect(s.reward, 100);
+    expect(s.level, 3);
+
+    await cubit.load();
+    expect(cubit.state.completed, isFalse);
+    expect(cubit.state.current!.id, 'c2');
+  });
+
+  test('a normal constellation pays the normal reward', () async {
+    await solve({1: 1, 2: 1});
+    await cubit.load(finished: 'c1');
+    expect(cubit.state.golden, isFalse);
+    expect(cubit.state.reward, 50);
+  });
+
+  test('only a constellation that is really finished can be revealed', () async {
+    await solve({1: 3, 2: 3});
+    await cubit.load(finished: 'c2');
+    expect(cubit.state.completed, isFalse);
+    expect(cubit.state.current!.id, 'c2');
+    await cubit.load(finished: 'nowhere');
+    expect(cubit.state.completed, isFalse);
   });
 
   test('loading again after a win shows the new progress', () async {

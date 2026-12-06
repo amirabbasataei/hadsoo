@@ -90,16 +90,15 @@ class GameCubit extends Cubit<GameState> {
 
     if (guess == state.answer) {
       final reward = rules.rewardForGuess(guesses.length);
-      final balance = await _db.recordWin(
+      final constellation = state.constellation!;
+      final win = await _db.recordWin(
         level: state.level,
         stars: reward.stars,
         coins: reward.coins,
         startingCoins: _config.startingCoins,
-      );
-      final constellation = state.constellation!;
-      final earned = await _db.starsEarned(
         fromLevel: constellation.fromLevel,
         toLevel: constellation.toLevel,
+        bonusFor: _config.completionReward,
       );
       if (isClosed) return;
       _messageTimer?.cancel();
@@ -111,10 +110,11 @@ class GameCubit extends Cubit<GameState> {
           marks: marks,
           current: '',
           clearMessage: true,
-          coins: balance,
+          coins: win.balance,
           maxStars: reward.stars,
           reward: reward,
-          earned: earned,
+          earned: win.earned,
+          bonus: win.bonus,
         ),
       );
     } else if (guesses.length >= state.maxGuesses) {
@@ -226,14 +226,12 @@ class GameCubit extends Cubit<GameState> {
     _begin(state.level, state.coins, categoryShown: state.categoryShown);
   }
 
-  /// Moves on after a win. Past the last level the last one is replayed.
+  /// Moves on after a win to the next level of the constellation. The last
+  /// level of one is left for the sky map instead.
   void nextLevel() {
-    if (state.status != GameStatus.won) return;
+    if (state.status != GameStatus.won || state.completesConstellation) return;
     _audio.play(Sfx.button);
-    final next = state.level < _config.lastLevel
-        ? state.level + 1
-        : state.level;
-    _begin(next, state.coins);
+    _begin(state.level + 1, state.coins);
   }
 
   void _flash(GameMessage message) {

@@ -77,7 +77,7 @@ void main() {
     });
   }
 
-  designTest('winning the last star of a constellation lights its figure', (
+  designTest('the last star of a constellation leaves its figure to the sky map', (
     tester,
   ) async {
     final last = constellations.all.first.toLevel;
