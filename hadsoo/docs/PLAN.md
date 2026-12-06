@@ -30,7 +30,7 @@ schema; never delete the draft images in `test/mockups/goldens/`.
 | 3 | Visual foundation and playing screen | ☑ |
 | 4 | Constellation data and drawing | ☑ |
 | 5 | Win and loss screens | ☑ |
-| 6 | Sky map | ☐ |
+| 6 | Sky map | ☑ |
 | 7 | Constellation completion and rewards | ☐ |
 | 8 | Remaining constellations, part A | ☐ |
 | 9 | Remaining constellations, part B | ☐ |

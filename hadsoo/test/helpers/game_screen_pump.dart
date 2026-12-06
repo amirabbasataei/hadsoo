@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hadsoo/core/widgets/desert_sky.dart';
+import 'package:hadsoo/core/widgets/sky_image.dart';
 import 'package:hadsoo/features/game/cubit/game_state.dart';
 import 'package:hadsoo/features/game/ui/game_screen.dart';
 
@@ -30,6 +30,7 @@ Future<void> pumpGameScreen(
           onLetter: (_) {},
           onDelete: () {},
           onSubmit: () {},
+          onBack: () {},
           onHint: () {},
           onShowCategory: () {},
           onNext: onNext ?? () {},
@@ -42,7 +43,7 @@ Future<void> pumpGameScreen(
   // Image decoding needs real time, which the test clock does not give.
   await tester.runAsync(
     () =>
-        precacheImage(DesertSky.image, tester.element(find.byType(GameScreen))),
+        precacheImage(SkyImage.desert, tester.element(find.byType(GameScreen))),
   );
   await tester.pump();
 }

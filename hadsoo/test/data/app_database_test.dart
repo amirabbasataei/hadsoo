@@ -19,12 +19,11 @@ void main() {
     expect(await db.coinBalance(startingCoins: 999), 25);
   });
 
-  test('the first level to play follows the highest finished level', () async {
-    expect(await db.levelToPlay(lastLevel: 10), 1);
+  test('the highest finished level is 0 until a level is won', () async {
+    expect(await db.highestFinishedLevel(), 0);
     await db.recordWin(level: 1, stars: 3, coins: 30, startingCoins: 0);
     await db.recordWin(level: 2, stars: 1, coins: 10, startingCoins: 0);
-    expect(await db.levelToPlay(lastLevel: 10), 3);
-    expect(await db.levelToPlay(lastLevel: 2), 2);
+    expect(await db.highestFinishedLevel(), 2);
   });
 
   test('the stars of a range of levels come in level order', () async {

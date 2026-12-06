@@ -110,6 +110,9 @@ class Constellations {
     for (final sky in skies) ...sky.constellations,
   ];
 
+  Sky skyOf(Constellation constellation) =>
+      skies.firstWhere((s) => s.constellations.contains(constellation));
+
   LevelStar starOf(int level) {
     final constellation = all.firstWhere((c) => c.contains(level));
     return LevelStar(constellation, level - constellation.fromLevel);

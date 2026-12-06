@@ -18,6 +18,7 @@ class ConstellationPainter extends CustomPainter {
     required this.earned,
     this.golden = false,
     this.ignition,
+    this.scale,
   });
 
   /// The side of the square the sizes below were designed for.
@@ -32,6 +33,11 @@ class ConstellationPainter extends CustomPainter {
   /// Set while the star of the level just won lights up, from 0 (still the
   /// next star) to 1 (lit, with its link drawn). Null when no star is new.
   final double? ignition;
+
+  /// How large stars and strokes are; 1 is the size designed for a canvas 380
+  /// wide. By default it follows the canvas, so a small copy of a constellation
+  /// can pass a larger value to keep its stars readable.
+  final double? scale;
 
   /// The square the constellation is laid out in: the largest one that fits.
   static Rect boxIn(Size size) {
@@ -54,7 +60,7 @@ class ConstellationPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final box = boxIn(size);
-    final scale = box.width / _designSide;
+    final scale = this.scale ?? box.width / _designSide;
     final tone = golden ? NightColors.brass : NightColors.starBlue;
     final stars = [
       for (var i = 0; i < constellation.stars.length; i++)
@@ -216,5 +222,6 @@ class ConstellationPainter extends CustomPainter {
       old.constellation != constellation ||
       old.golden != golden ||
       old.ignition != ignition ||
+      old.scale != scale ||
       !listEquals(old.earned, earned);
 }

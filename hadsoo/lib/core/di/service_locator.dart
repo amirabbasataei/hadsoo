@@ -5,6 +5,7 @@ import '../../data/database/app_database.dart';
 import '../../data/words/level_config.dart';
 import '../../data/words/word_lists.dart';
 import '../../features/game/cubit/game_cubit.dart';
+import '../../features/levels/cubit/sky_map_cubit.dart';
 import '../../features/levels/data/constellations.dart';
 import '../audio/audio_service.dart';
 
@@ -24,5 +25,8 @@ Future<void> setupDi() async {
     ..registerLazySingleton<AudioService>(AudioService.new)
     ..registerFactory<GameCubit>(
       () => GameCubit(getIt(), getIt(), getIt(), getIt(), getIt()),
+    )
+    ..registerFactory<SkyMapCubit>(
+      () => SkyMapCubit(getIt(), getIt(), getIt(), getIt()),
     );
 }

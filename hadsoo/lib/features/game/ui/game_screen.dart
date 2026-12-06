@@ -4,9 +4,9 @@ import 'package:flutter/widgets.dart';
 
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/coin_badge.dart';
-import '../../../core/widgets/desert_sky.dart';
 import '../../../core/widgets/round_icon.dart';
 import '../../../core/widgets/sequence.dart';
+import '../../../core/widgets/sky_image.dart';
 import '../cubit/game_state.dart';
 import 'game_top_bar.dart';
 import 'play_layer.dart';
@@ -27,6 +27,7 @@ class GameScreen extends StatelessWidget {
     required this.onLetter,
     required this.onDelete,
     required this.onSubmit,
+    required this.onBack,
     required this.onHint,
     required this.onShowCategory,
     required this.onNext,
@@ -39,6 +40,7 @@ class GameScreen extends StatelessWidget {
   final ValueChanged<String> onLetter;
   final VoidCallback onDelete;
   final VoidCallback onSubmit;
+  final VoidCallback onBack;
   final VoidCallback onHint;
   final VoidCallback onShowCategory;
   final VoidCallback onNext;
@@ -66,7 +68,7 @@ class GameScreen extends StatelessWidget {
       style: AppText.night(14),
       child: Stack(
         children: [
-          const Positioned.fill(child: DesertSky()),
+          const Positioned.fill(child: SkyImage(SkyImage.desert)),
           if (seq == null)
             play
           else ...[
@@ -93,6 +95,7 @@ class GameScreen extends StatelessWidget {
             child: GameTopBar(
               level: state.level,
               coinBadge: _coinBadge(seq),
+              onBack: onBack,
               onHint: onHint,
             ),
           ),

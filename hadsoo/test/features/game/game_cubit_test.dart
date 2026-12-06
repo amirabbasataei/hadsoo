@@ -71,7 +71,7 @@ void main() {
   void type(String word) => word.split('').forEach(cubit.typeLetter);
 
   Future<void> lose(GameCubit c) async {
-    await c.start();
+    await c.start(1);
     for (var i = 0; i < 3; i++) {
       type(_wrong);
       await c.submit();
@@ -81,7 +81,7 @@ void main() {
   blocTest<GameCubit, GameState>(
     'starts level 1 with the starting coins',
     build: () => cubit,
-    act: (c) => c.start(),
+    act: (c) => c.start(1),
     verify: (c) {
       expect(c.state.status, GameStatus.playing);
       expect(c.state.level, 1);
@@ -96,7 +96,7 @@ void main() {
     'typing fills the row, ignores extra and unknown letters, delete removes',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       type('ستاره');
       c.typeLetter('ب');
       c.typeLetter('x');
@@ -109,7 +109,7 @@ void main() {
     'submitting a short word flashes a message that then disappears',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       type('ست');
       await c.submit();
     },
@@ -132,7 +132,7 @@ void main() {
     'a word outside the list does not use a guess',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       type('ببببب');
       await c.submit();
     },
@@ -147,7 +147,7 @@ void main() {
     'a wrong guess is scored, lowers the star meter and clears the row',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       type(_wrong);
       await c.submit();
     },
@@ -166,7 +166,7 @@ void main() {
     'solving the word awards stars and coins and saves them',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       type(_wrong);
       await c.submit();
       type(_answer);
@@ -178,7 +178,7 @@ void main() {
       expect(c.state.reward!.coins, 20);
       expect(c.state.coins, 120);
       expect(await db.coinBalance(startingCoins: 0), 120);
-      expect(await db.levelToPlay(lastLevel: 2), 2);
+      expect(await db.highestFinishedLevel(), 1);
     },
   );
 
@@ -186,7 +186,7 @@ void main() {
     'a win lists the stars earned so far in its constellation, the new one last',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       type(_answer);
       await c.submit();
       expect(c.state.constellation!.id, 'c');
@@ -208,7 +208,7 @@ void main() {
     'next level opens the following word and keeps the coins',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       type(_answer);
       await c.submit();
       c.nextLevel();
@@ -226,7 +226,7 @@ void main() {
     'a hint costs coins and reveals the first letter in its place',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       await c.useHint();
     },
     verify: (c) {
@@ -240,7 +240,7 @@ void main() {
     'typing fills around hinted letters and the guess uses them',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       await c.useHint();
       type('تاره');
       c.typeLetter('ب');
@@ -256,7 +256,7 @@ void main() {
     'a hint keeps working for the next rows and skips found letters',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       type(_wrong); // only ه is in the right place (position 4)
       await c.submit();
       await c.useHint();
@@ -273,7 +273,7 @@ void main() {
     'a hint trims letters that no longer fit the row',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       type('ستار');
       await c.useHint();
     },
@@ -284,7 +284,7 @@ void main() {
     'a hint is refused without enough coins and spends nothing',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       await c.useHint();
       await c.useHint();
       await c.useHint();
@@ -300,7 +300,7 @@ void main() {
     'no hint is charged once every letter is revealed or found',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       type('ساحره'); // س, ه and the last letters line up; ا is not in place
       await c.submit();
       await c.useHint();
@@ -318,7 +318,7 @@ void main() {
         .into(db.playerWallet)
         .insert(PlayerWalletCompanion.insert(id: const Value(0), coins: 1000)),
     act: (c) async {
-      await c.start();
+      await c.start(1);
       for (var i = 0; i < 5; i++) {
         await c.useHint();
       }
@@ -328,7 +328,7 @@ void main() {
       expect(c.state.guesses, [_answer]);
       expect(c.state.reward!.stars, 3);
       expect(c.state.coins, 830); // 1000 - 5 hints of 40 + 30 win
-      expect(await db.levelToPlay(lastLevel: 2), 2);
+      expect(await db.highestFinishedLevel(), 1);
     },
   );
 
@@ -336,7 +336,7 @@ void main() {
     'a new level starts without hints',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       await c.useHint();
       type('تاره');
       await c.submit();
@@ -439,7 +439,7 @@ void main() {
     'an extra guess is refused without enough coins and spends nothing',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       await c.useHint(); // leaves 60 of the 70 needed
       for (var i = 0; i < 3; i++) {
         type('احره'); // ساحره around the hinted س
@@ -475,7 +475,7 @@ void main() {
     'the category starts hidden and showing it costs no coins or stars',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       expect(c.state.categoryShown, isFalse);
       c.showCategory();
       c.showCategory(); // already shown: no second state or sound
@@ -498,7 +498,7 @@ void main() {
     'a shown category survives a restart of the level',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       c.showCategory();
       for (var i = 0; i < 3; i++) {
         type(_wrong);
@@ -529,7 +529,7 @@ void main() {
     'the next level starts with its own category hidden',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       c.showCategory();
       type(_answer);
       await c.submit();
@@ -545,7 +545,7 @@ void main() {
     'typing, deleting and a wrong guess make their sounds',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       c.typeLetter('س');
       c.deleteLetter();
       type(_wrong);
@@ -563,7 +563,7 @@ void main() {
     'rejected input is signalled with the error sound, not a tap',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       c.deleteLetter();
       await c.submit();
     },
@@ -574,7 +574,7 @@ void main() {
     'losing the last guess plays the lose sound instead of the reveal',
     build: () => cubit,
     act: (c) async {
-      await c.start();
+      await c.start(1);
       for (var i = 0; i < 3; i++) {
         type(_wrong);
         await c.submit();

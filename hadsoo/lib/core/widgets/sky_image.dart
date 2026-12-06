@@ -2,16 +2,19 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/night_colors.dart';
 
-/// The night sky over the dunes. It covers whatever size it is given and keeps
-/// the horizon by cropping from the top and the sides.
-class DesertSky extends StatelessWidget {
-  const DesertSky({super.key});
+/// A night sky image. It covers whatever size it is given and keeps the horizon
+/// by cropping from the top and the sides.
+class SkyImage extends StatelessWidget {
+  const SkyImage(this.image, {super.key});
 
   /// Written by test/sky/sky_assets_test.dart.
-  static const image = AssetImage('assets/sky/desert.jpg');
+  static const desert = AssetImage('assets/sky/desert.jpg');
+  static const mountains = AssetImage('assets/sky/mountains.jpg');
+
+  final ImageProvider image;
 
   @override
-  Widget build(BuildContext context) => const ColoredBox(
+  Widget build(BuildContext context) => ColoredBox(
     color: NightColors.skyTop,
     child: Image(
       image: image,

@@ -2,16 +2,16 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_router.dart';
-import '../../../core/widgets/desert_sky.dart';
+import '../../../core/widgets/sky_image.dart';
 import 'splash_screen.dart';
 import 'splash_timeline.dart';
 
 /// The first screen. It plays the splash once and, when the app is ready,
-/// opens the game.
+/// opens the sky map.
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key, required this.ready});
 
-  /// The game opens only after this completes, however short the splash.
+  /// The map opens only after this completes, however short the splash.
   final Future<void> ready;
 
   @override
@@ -36,13 +36,15 @@ class _SplashPageState extends State<SplashPage>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Decoded while the splash plays, so the game opens with its sky in place.
-    precacheImage(DesertSky.image, context);
+    // Decoded while the splash plays, so the map and the game open with their
+    // sky in place.
+    precacheImage(SkyImage.mountains, context);
+    precacheImage(SkyImage.desert, context);
   }
 
   Future<void> _playThenLeave() async {
     await Future.wait([_clock.forward(), widget.ready]);
-    if (mounted) context.go(AppRoutes.game);
+    if (mounted) context.go(AppRoutes.map);
   }
 
   @override

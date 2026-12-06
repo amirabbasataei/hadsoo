@@ -1,23 +1,31 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/audio/audio_service.dart';
 import '../../../core/di/service_locator.dart';
-import '../../../core/widgets/desert_sky.dart';
+import '../../../core/router/app_router.dart';
+import '../../../core/widgets/sky_image.dart';
 import '../cubit/game_cubit.dart';
 import '../cubit/game_state.dart';
 import 'game_screen.dart';
 import 'win_timeline.dart';
 
 class GamePage extends StatelessWidget {
-  const GamePage({super.key});
+  const GamePage({super.key, required this.level});
+
+  final int level;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-    create: (_) => getIt<GameCubit>()..start(),
+    create: (_) => getIt<GameCubit>()..start(level),
     child: _GameView(audio: getIt<AudioService>()),
   );
 }
+
+/// Back, and the Android back button, return to the sky map.
+void _back(BuildContext context) =>
+    context.canPop() ? context.pop() : context.go(AppRoutes.map);
 
 class _GameView extends StatefulWidget {
   const _GameView({required this.audio});
@@ -77,13 +85,14 @@ class _GameViewState extends State<_GameView>
         }
       },
       builder: (context, state) {
-        if (state.status == GameStatus.loading) return const DesertSky();
+        if (state.status == GameStatus.loading) return const SkyImage(SkyImage.desert);
         return GameScreen(
           state: state,
           sequence: _sequence,
           onLetter: cubit.typeLetter,
           onDelete: cubit.deleteLetter,
           onSubmit: cubit.submit,
+          onBack: () => _back(context),
           onHint: cubit.useHint,
           onShowCategory: cubit.showCategory,
           onNext: cubit.nextLevel,

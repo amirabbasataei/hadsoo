@@ -12,7 +12,7 @@ import '../../helpers/design_comparator.dart';
 import '../../helpers/design_harness.dart';
 import '../../helpers/fonts.dart';
 
-const _gameMarker = Key('game');
+const _mapMarker = Key('map');
 
 Future<void> _pumpSplash(WidgetTester tester, {Future<void>? ready}) async {
   final appReady = ready ?? Future<void>.value();
@@ -32,8 +32,8 @@ Future<void> _pumpSplash(WidgetTester tester, {Future<void>? ready}) async {
             builder: (context, state) => SplashPage(ready: appReady),
           ),
           GoRoute(
-            path: AppRoutes.game,
-            builder: (context, state) => const SizedBox(key: _gameMarker),
+            path: AppRoutes.map,
+            builder: (context, state) => const SizedBox(key: _mapMarker),
           ),
         ],
       ),
@@ -66,33 +66,33 @@ void main() {
     });
   }
 
-  testWidgets('opens the game once the loader has finished', (tester) async {
+  testWidgets('opens the sky map once the loader has finished', (tester) async {
     await _pumpSplash(tester);
     expect(find.byType(SplashScreen), findsOneWidget);
 
     await tester.pump(
       Duration(milliseconds: (SplashTimeline.handoff * 1000).round() - 100),
     );
-    expect(find.byKey(_gameMarker), findsNothing);
+    expect(find.byKey(_mapMarker), findsNothing);
 
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pumpAndSettle();
-    expect(find.byKey(_gameMarker), findsOneWidget);
+    expect(find.byKey(_mapMarker), findsOneWidget);
     expect(find.byType(SplashScreen), findsNothing);
   });
 
-  testWidgets('waits for the app to be ready before opening the game', (
+  testWidgets('waits for the app to be ready before opening the sky map', (
     tester,
   ) async {
     final ready = Completer<void>();
     await _pumpSplash(tester, ready: ready.future);
 
     await tester.pump(const Duration(seconds: 6));
-    expect(find.byKey(_gameMarker), findsNothing);
+    expect(find.byKey(_mapMarker), findsNothing);
     expect(find.byType(SplashScreen), findsOneWidget);
 
     ready.complete();
     await tester.pumpAndSettle();
-    expect(find.byKey(_gameMarker), findsOneWidget);
+    expect(find.byKey(_mapMarker), findsOneWidget);
   });
 }

@@ -41,13 +41,14 @@ class AppDatabase extends _$AppDatabase {
     return startingCoins;
   }
 
-  /// The first level that is not finished yet, or [lastLevel] when all are.
-  Future<int> levelToPlay({required int lastLevel}) async {
+  /// The highest finished level, or 0 when none is. Levels are finished in
+  /// order, so the next one to play is the one after it.
+  Future<int> highestFinishedLevel() async {
     final highest =
         await (selectOnly(levelResults)..addColumns([levelResults.level.max()]))
             .map((r) => r.read(levelResults.level.max()))
             .getSingle();
-    return ((highest ?? 0) + 1).clamp(1, lastLevel);
+    return highest ?? 0;
   }
 
   /// Stars earned on the finished levels from [fromLevel] to [toLevel], in

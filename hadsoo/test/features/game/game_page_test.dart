@@ -79,7 +79,7 @@ void main() {
         textDirection: TextDirection.rtl,
         child: MediaQuery(
           data: MediaQueryData(size: Size(411, 914)),
-          child: GamePage(),
+          child: GamePage(level: 1),
         ),
       ),
     );

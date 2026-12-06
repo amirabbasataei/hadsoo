@@ -43,6 +43,7 @@ flutter:
     - assets/words/categories.json
     - assets/config/
     - assets/sky/desert.jpg
+    - assets/sky/mountains.jpg
     - assets/audio/
   fonts:
     - family: Vazirmatn

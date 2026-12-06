@@ -11,11 +11,13 @@ class GameTopBar extends StatelessWidget {
     super.key,
     required this.level,
     required this.coinBadge,
+    required this.onBack,
     required this.onHint,
   });
 
   final int level;
   final Widget coinBadge;
+  final VoidCallback onBack;
   final VoidCallback onHint;
 
   static const height = 36 + 2 * RoundIconButton.margin;
@@ -35,7 +37,7 @@ class GameTopBar extends StatelessWidget {
       child: Row(
         spacing: 10 - RoundIconButton.margin,
         children: [
-          const RoundIconButton(icon: AppIcons.back, label: Strings.back),
+          RoundIconButton(icon: AppIcons.back, label: Strings.back, onPressed: onBack),
           Expanded(
             child: Text(
               Strings.level(level),

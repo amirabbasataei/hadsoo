@@ -30,11 +30,10 @@ class GameCubit extends Cubit<GameState> {
   /// A purchase is in progress; no second one or restart may overlap it.
   bool _buying = false;
 
-  /// Opens the first level the player has not finished yet.
-  Future<void> start() async {
-    final level = await _db.levelToPlay(lastLevel: _config.lastLevel);
+  /// Opens [level]. The sky map only offers the first level not finished yet.
+  Future<void> start(int level) async {
     final coins = await _db.coinBalance(startingCoins: _config.startingCoins);
-    if (!isClosed) _begin(level, coins);
+    if (!isClosed) _begin(level.clamp(1, _config.lastLevel), coins);
   }
 
   void _begin(int level, int coins, {bool categoryShown = false}) {

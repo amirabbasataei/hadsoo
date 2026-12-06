@@ -29,6 +29,11 @@ abstract final class Strings {
   static const nextLevel = 'مرحله بعد';
   static const newStar = 'ستاره تازه';
 
+  static const skyMap = 'نقشه آسمان';
+  static const unknownConstellation = 'صورت فلکی ناشناخته';
+  static const unknown = 'ناشناخته';
+  static const skyFinished = 'همه ستاره‌های آسمان روشن شدند';
+
   static const splashTagline = 'کلمه را حدس بزن، ستاره جمع کن';
   static const splashLoading = 'در حال آماده‌سازی کلمه‌ها…';
   static const splashLoadingLabel = 'در حال آماده‌سازی';
@@ -48,6 +53,10 @@ abstract final class Strings {
   static String maxStars(int n) => 'حداکثر ${n.fa} ستاره ممکن';
   static String guessesUsed(int used, int max) => '${used.fa} از ${max.fa} حدس';
   static String coins(int n) => 'سکه: ${n.fa}';
+  static String ofTotal(int n, int total) => '${n.fa} از ${total.fa}';
+  static String continueLevel(int n) => 'ادامه مرحله ${n.fa}';
+  static String constellationInSky(String sky, int n, int total) =>
+      'آسمان $sky  ·  صورت فلکی ${n.fa} از ${total.fa}';
   static String earnedStars(int n) => '${n.fa} ستاره به دست آمد';
   static String starsLit(int lit, int total) =>
       '${lit.fa} از ${total.fa} ستاره این صورت فلکی روشن شد';

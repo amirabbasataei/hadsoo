@@ -113,7 +113,7 @@ The game is moving to a realistic night-sky look, phase by phase (`docs/PLAN.md`
 - Keys are at least 48 high. Their width shrinks on phones narrower than the design; every screen must fit 360×640.
 - A won level has no panel. `WinTimeline` (seconds) drives it: the winning row flips and hops, the board and keyboard fade out (`PlayLayer`), and `WonView` fades in with the solved word, the stars earned, the constellation (`ConstellationPainter.ignition` lights the level's new star and draws its link) and a sheet with the reward and the next-level button; the coins fly from the reward to the top-bar badge. The sheet's button works only once `WinTimeline.sheetDone` has passed. There is no share button until the owner asks for sharing.
 - A lost level keeps the board and puts `OutOfGuessesPanel` where the keyboard was, with exactly the keyboard's height (`GameKeyboard.sheetPadding`, `keysHeight`) so the board does not move.
-- The top bar shows only buttons that lead somewhere (stats and settings are hidden until those screens exist). The back button stays inert until the sky map exists.
+- The top bar shows only buttons that lead somewhere (stats and settings are hidden until those screens exist). Back in the game, like the Android back button, returns to the sky map.
 
 ## Constellations
 
@@ -123,6 +123,15 @@ Every level is one star of a constellation (`assets/config/constellations.json`,
 - `name`, `story` and `figure` are optional while a constellation is a placeholder. A missing name becomes `Strings.unnamedConstellation(n)`. The first five constellations (انار, سرو, ماهی, بادگیر, سه‌تار) are drawn; phases 8 and 9 of `docs/PLAN.md` replace the placeholders.
 - `ConstellationPainter` (`features/levels/ui/`) takes the stars earned so far; the marks it draws come from `StarCanvas` in `core/widgets/`, which the drafts share. `AppDatabase.starsEarned` supplies the list, no schema change.
 - Review the shapes with `test/features/levels/goldens/constellation_<id>.png` (under way, complete, golden).
+
+### Sky map
+
+The first screen after the splash (routes: `/` → `/map` → `/game/:level`, all in `core/router/app_router.dart`). `SkyMapCubit` reads the progress (`AppDatabase.highestFinishedLevel`; levels are finished in order, so the level to play is the next one) and is loaded again whenever the player returns from a level. `SkyMapCanvas` draws the current constellation in the middle, the finished one before it small in one corner and the hidden one after it in the other (`SkyMapLayout`), joined by dotted lines. The `ConstellationPainter` `scale` parameter keeps the small copies readable.
+
+- The next star, and the continue button, open the level by passing its number to the game route. A solved star opens a popup with its word and stars; a locked star does nothing. Solved levels cannot be replayed.
+- The constellation's name stays «صورت فلکی ناشناخته» until it is finished (phase 7); with all 312 levels solved the last constellation is shown finished and there is no button.
+- The middle constellation keeps clear of the two corners. A test enforces that for every shape that has a `figure`; the placeholders of phases 8 and 9 do not meet it yet, and their new shapes must.
+- Backgrounds are `SkyImage(SkyImage.desert)` for the game and `SkyImage(SkyImage.mountains)` for the map; the splash decodes both while it plays.
 
 ## Scope for v1
 
