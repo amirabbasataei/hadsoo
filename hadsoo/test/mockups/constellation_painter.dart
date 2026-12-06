@@ -4,11 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:hadsoo/core/utils/svg_path.dart';
 
+import 'mockup_ui.dart';
 import 'sky_map_mockup.dart';
-
-const starWhite = Color(0xFFEAF0FF);
-const atlasBlue = Color(0xFFA9C4E8);
-const atlasGold = Color(0xFFE6C58A);
 
 /// The cypress, levels 11 to 20, in the order they are played. Slightly uneven,
 /// as real star patterns are.
@@ -55,90 +52,19 @@ class ConstellationPainter extends CustomPainter {
   bool get _playing => moment == SkyMapMoment.playing;
   Color get _tone => moment == SkyMapMoment.golden ? atlasGold : atlasBlue;
 
-  static Paint strokePaint(Color color, double width) => Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeCap = StrokeCap.round
-    ..strokeWidth = width
-    ..color = color;
-
-  /// A line between two stars that stops short of both.
-  static void drawLink(Canvas canvas, Offset a, Offset b, Paint paint) {
-    final step = (b - a) / (b - a).distance;
-    canvas.drawLine(a + step * 10, b - step * 10, paint);
-  }
-
-  static void drawDotted(Canvas canvas, Offset a, Offset b, double alpha) {
-    final length = (b - a).distance;
-    final step = (b - a) / length;
-    final paint = Paint()..color = atlasBlue.withValues(alpha: alpha);
-    for (var d = 10.0; d < length - 8; d += 6) {
-      canvas.drawCircle(a + step * d, .85, paint);
-    }
-  }
-
-  /// A point of light: halo, core and, for the brightest, diffraction spikes.
-  static void drawStar(
-    Canvas canvas,
-    Offset at,
-    double core,
-    double halo,
-    Color tint, {
-    bool spikes = false,
-  }) {
-    canvas.drawCircle(
-      at,
-      halo,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            tint.withValues(alpha: .55),
-            tint.withValues(alpha: .13),
-            tint.withValues(alpha: 0),
-          ],
-          stops: const [0, .35, 1],
-        ).createShader(Rect.fromCircle(center: at, radius: halo)),
-    );
-    if (spikes) {
-      for (final d in const [Offset(1, 0), Offset(0, 1)]) {
-        final from = at - d * halo * 1.15, to = at + d * halo * 1.15;
-        canvas.drawLine(
-          from,
-          to,
-          strokePaint(starWhite, .7)
-            ..shader = LinearGradient(
-              begin: d.dx == 1 ? Alignment.centerLeft : Alignment.topCenter,
-              end: d.dx == 1 ? Alignment.centerRight : Alignment.bottomCenter,
-              colors: [
-                tint.withValues(alpha: 0),
-                tint.withValues(alpha: .85),
-                tint.withValues(alpha: 0),
-              ],
-            ).createShader(Rect.fromPoints(from, to).inflate(.5)),
-        );
-      }
-    }
-    canvas.drawCircle(
-      at,
-      core,
-      Paint()
-        ..color = const Color(0xFFFFFFFF)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, .5),
-    );
-  }
-
   @override
   void paint(Canvas canvas, Size size) {
-    drawDotted(canvas, cypress[5], _hidden.last, .45);
+    StarCanvas.dotted(canvas, cypress[5], _hidden.last, .45);
     for (var i = 0; i < _hidden.length - 1; i++) {
-      drawLink(
+      StarCanvas.link(
         canvas,
         _hidden[i],
         _hidden[i + 1],
-        strokePaint(atlasBlue.withValues(alpha: .3), .8),
+        StarCanvas.stroke(atlasBlue.withValues(alpha: .3), .8),
       );
     }
     for (final p in _hidden) {
-      drawStar(canvas, p, 1.8, 11, atlasBlue);
+      StarCanvas.star(canvas, p, 1.8, 11, atlasBlue);
     }
 
     if (_playing) {
@@ -151,23 +77,29 @@ class ConstellationPainter extends CustomPainter {
 
   /// The pomegranate, already complete, and the way on from it.
   void _finished(Canvas canvas) {
-    drawDotted(canvas, _pomegranate[5], cypress.first, .4);
+    StarCanvas.dotted(canvas, _pomegranate[5], cypress.first, .4);
     final fruit = parseSvgPath(
       'M71 590C42 590 34 612 36 634C39 655 55 663 70 663C91 663 105 647 104 626'
       'C104 603 89 590 81 592L87 569L77 578L71 566L67 579L57 572L63 590Z',
     );
-    canvas.drawPath(fruit, strokePaint(const Color(0x55D9A3A0), .8));
+    canvas.drawPath(fruit, StarCanvas.stroke(const Color(0x55D9A3A0), .8));
     for (var i = 0; i < _pomegranate.length; i++) {
       final next = _pomegranate[(i + 1) % _pomegranate.length];
-      drawLink(
+      StarCanvas.link(
         canvas,
         _pomegranate[i],
         next,
-        strokePaint(const Color(0x66EAF0FF), .8),
+        StarCanvas.stroke(const Color(0x66EAF0FF), .8),
       );
     }
     for (var i = 0; i < _pomegranate.length; i++) {
-      drawStar(canvas, _pomegranate[i], i.isEven ? 1.9 : 1.4, 9, atlasBlue);
+      StarCanvas.star(
+        canvas,
+        _pomegranate[i],
+        i.isEven ? 1.9 : 1.4,
+        9,
+        atlasBlue,
+      );
     }
   }
 
@@ -212,7 +144,7 @@ class ConstellationPainter extends CustomPainter {
             p.dx + lean * .55,
             p.dy - length,
           ),
-        strokePaint(
+        StarCanvas.stroke(
           _tone.withValues(alpha: .16 + random.nextDouble() * .34),
           .8,
         ),
@@ -225,7 +157,7 @@ class ConstellationPainter extends CustomPainter {
     }
     canvas.restore();
     for (final path in [crown, trunk]) {
-      canvas.drawPath(path, strokePaint(_tone.withValues(alpha: .7), 1));
+      canvas.drawPath(path, StarCanvas.stroke(_tone.withValues(alpha: .7), 1));
     }
   }
 
@@ -237,21 +169,21 @@ class ConstellationPainter extends CustomPainter {
     ];
     for (final (a, b) in links) {
       if (a < solved && b < solved) {
-        drawLink(
+        StarCanvas.link(
           canvas,
           cypress[a],
           cypress[b],
-          strokePaint(_tone.withValues(alpha: .7), .9),
+          StarCanvas.stroke(_tone.withValues(alpha: .7), .9),
         );
       } else {
-        drawDotted(canvas, cypress[a], cypress[b], .55);
+        StarCanvas.dotted(canvas, cypress[a], cypress[b], .55);
       }
     }
     for (var i = 0; i < cypress.length; i++) {
       final at = cypress[i];
       if (i < solved) {
         final n = earned[i];
-        drawStar(
+        StarCanvas.star(
           canvas,
           at,
           1.1 + n * .75,
@@ -268,8 +200,8 @@ class ConstellationPainter extends CustomPainter {
           );
         }
       } else if (_playing && i == solved) {
-        drawStar(canvas, at, 2.6, 22, atlasGold);
-        final reticle = strokePaint(atlasGold.withValues(alpha: .9), 1);
+        StarCanvas.star(canvas, at, 2.6, 22, atlasGold);
+        final reticle = StarCanvas.stroke(atlasGold.withValues(alpha: .9), 1);
         canvas.drawCircle(at, 13, reticle);
         for (var k = 0; k < 4; k++) {
           final d = Offset(
@@ -287,7 +219,7 @@ class ConstellationPainter extends CustomPainter {
         canvas.drawCircle(
           at,
           5,
-          strokePaint(starWhite.withValues(alpha: .75), 1),
+          StarCanvas.stroke(starWhite.withValues(alpha: .75), 1),
         );
         canvas.drawCircle(
           at,

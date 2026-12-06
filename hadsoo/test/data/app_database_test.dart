@@ -27,6 +27,14 @@ void main() {
     expect(await db.levelToPlay(lastLevel: 2), 2);
   });
 
+  test('the stars of a range of levels come in level order', () async {
+    await db.recordWin(level: 12, stars: 1, coins: 10, startingCoins: 0);
+    await db.recordWin(level: 11, stars: 3, coins: 30, startingCoins: 0);
+    await db.recordWin(level: 10, stars: 2, coins: 20, startingCoins: 0);
+    expect(await db.starsEarned(fromLevel: 11, toLevel: 20), [3, 1]);
+    expect(await db.starsEarned(fromLevel: 21, toLevel: 30), isEmpty);
+  });
+
   test('spending takes coins only when the balance covers them', () async {
     expect(await db.spendCoins(cost: 30, startingCoins: 100), 70);
     expect(await db.spendCoins(cost: 80, startingCoins: 100), isNull);

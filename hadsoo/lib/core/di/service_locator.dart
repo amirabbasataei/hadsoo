@@ -5,6 +5,7 @@ import '../../data/database/app_database.dart';
 import '../../data/words/level_config.dart';
 import '../../data/words/word_lists.dart';
 import '../../features/game/cubit/game_cubit.dart';
+import '../../features/levels/data/constellations.dart';
 import '../audio/audio_service.dart';
 
 final getIt = GetIt.instance;
@@ -18,6 +19,7 @@ Future<void> setupDi() async {
   getIt
     ..registerSingleton<LevelConfig>(config)
     ..registerSingleton<WordLists>(words)
+    ..registerSingleton<Constellations>(await Constellations.load(rootBundle))
     ..registerLazySingleton<AppDatabase>(AppDatabase.new)
     ..registerLazySingleton<AudioService>(AudioService.new)
     ..registerFactory<GameCubit>(

@@ -28,7 +28,7 @@ schema; never delete the draft images in `test/mockups/goldens/`.
 | 1 | Rename to «ستاره» | ☑ |
 | 2 | Free category hint | ☑ |
 | 3 | Visual foundation and playing screen | ☑ |
-| 4 | Constellation data and drawing | ☐ |
+| 4 | Constellation data and drawing | ☑ |
 | 5 | Win and loss screens | ☐ |
 | 6 | Sky map | ☐ |
 | 7 | Constellation completion and rewards | ☐ |

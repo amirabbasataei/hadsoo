@@ -45,6 +45,8 @@ abstract final class NightColors {
   static const faceShadow = Color(0x66000000);
 
   // Stars and coins
+  static const starWhite = Color(0xFFEAF0FF);
+  static const starBlue = Color(0xFFA9C4E8);
   static const starLight = Color(0xFFF3DDAE);
   static const starGlow = Color(0x99E6C58A);
   static const coinLight = Color(0xFFF1DAA6);

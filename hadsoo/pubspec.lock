@@ -933,22 +933,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.6.1+1"
-  tapsell_mediation:
-    dependency: "direct main"
-    description:
-      name: tapsell_mediation
-      sha256: "6e2968eae5b5526e33d2227191df90d9f0f33f43b0ae529f9d9ab60bde06457e"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.4.0-alpha03"
-  tapsell_mediation_legacy:
-    dependency: "direct main"
-    description:
-      name: tapsell_mediation_legacy
-      sha256: "13d735e3c9647499fbcf3a14d07d41ee00772c0d0c73af92193f0fa327cbdc12"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.4.0-alpha03"
   term_glyph:
     dependency: transitive
     description:

@@ -50,6 +50,21 @@ class AppDatabase extends _$AppDatabase {
     return ((highest ?? 0) + 1).clamp(1, lastLevel);
   }
 
+  /// Stars earned on the finished levels from [fromLevel] to [toLevel], in
+  /// level order. Levels are finished in order, so this is the start of the
+  /// range.
+  Future<List<int>> starsEarned({
+    required int fromLevel,
+    required int toLevel,
+  }) async {
+    final rows =
+        await (select(levelResults)
+              ..where((r) => r.level.isBetweenValues(fromLevel, toLevel))
+              ..orderBy([(r) => OrderingTerm.asc(r.level)]))
+            .get();
+    return [for (final r in rows) r.stars];
+  }
+
   /// Saves a win: keeps the best star count for the level and adds the coins.
   Future<int> recordWin({
     required int level,

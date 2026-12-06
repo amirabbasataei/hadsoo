@@ -43,6 +43,7 @@ abstract final class Strings {
   static String percent(int n) => '${n.fa}٪';
   static String level(int n) => 'مرحله ${n.fa}';
   static String category(String label) => 'دسته: $label';
+  static String unnamedConstellation(int n) => 'صورت فلکی ${n.fa}';
   static String guessesLeft(int n) => '${n.fa} حدس مانده';
   static String maxStars(int n) => 'حداکثر ${n.fa} ستاره ممکن';
   static String guessesUsed(int used, int max) => '${used.fa} از ${max.fa} حدس';

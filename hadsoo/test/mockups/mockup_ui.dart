@@ -9,11 +9,15 @@ export 'package:hadsoo/core/widgets/dusk_sheet.dart';
 export 'package:hadsoo/core/widgets/paper_button.dart';
 export 'package:hadsoo/core/widgets/round_icon.dart';
 export 'package:hadsoo/core/widgets/spark_star.dart';
+export 'package:hadsoo/core/widgets/star_canvas.dart';
 
 const inkText = NightColors.ink;
 const mutedText = NightColors.muted;
 const hairline = NightColors.hairline;
 const nightInk = NightColors.paperInk;
+const starWhite = NightColors.starWhite;
+const atlasBlue = NightColors.starBlue;
+const atlasGold = NightColors.brass;
 
 TextStyle mockupStyle(
   double size, {

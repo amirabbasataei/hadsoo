@@ -10,7 +10,6 @@ import 'package:hadsoo/core/widgets/app_icons.dart';
 import 'package:hadsoo/features/game/data/letter_state.dart';
 import 'package:hadsoo/features/game/ui/stone_face.dart';
 
-import 'constellation_painter.dart';
 import 'desert_game_mockup.dart';
 import 'game_parts.dart';
 import 'mockup_ui.dart';
@@ -188,14 +187,14 @@ class _IgnitionPainter extends CustomPainter {
     for (var i = 0; i < _pattern.length; i++) {
       final next = _pattern[(i + 1) % _pattern.length];
       if (i + 1 < lit.length) {
-        ConstellationPainter.drawLink(
+        StarCanvas.link(
           canvas,
           _pattern[i],
           next,
-          ConstellationPainter.strokePaint(atlasBlue.withValues(alpha: .7), .9),
+          StarCanvas.stroke(atlasBlue.withValues(alpha: .7), .9),
         );
       } else {
-        ConstellationPainter.drawDotted(canvas, _pattern[i], next, .5);
+        StarCanvas.dotted(canvas, _pattern[i], next, .5);
       }
     }
     for (var i = 0; i < _pattern.length; i++) {
@@ -204,14 +203,14 @@ class _IgnitionPainter extends CustomPainter {
         canvas.drawCircle(
           at,
           5,
-          ConstellationPainter.strokePaint(starWhite.withValues(alpha: .7), 1),
+          StarCanvas.stroke(starWhite.withValues(alpha: .7), 1),
         );
         continue;
       }
       final earned = lit[i];
       final fresh = i == lit.length - 1;
       if (fresh) _flare(canvas, at);
-      ConstellationPainter.drawStar(
+      StarCanvas.star(
         canvas,
         at,
         fresh ? 4.2 : 1.1 + earned * .75,
@@ -237,13 +236,13 @@ class _IgnitionPainter extends CustomPainter {
       canvas.drawLine(
         at + d * 18,
         at + d * (k.isEven ? 34 : 26),
-        ConstellationPainter.strokePaint(atlasGold.withValues(alpha: .45), .8),
+        StarCanvas.stroke(atlasGold.withValues(alpha: .45), .8),
       );
     }
     canvas.drawCircle(
       at,
       24,
-      ConstellationPainter.strokePaint(atlasGold.withValues(alpha: .28), .8),
+      StarCanvas.stroke(atlasGold.withValues(alpha: .28), .8),
     );
   }
 

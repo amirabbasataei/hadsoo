@@ -28,7 +28,7 @@ App name: «ستاره». Keep the app name in one place and never hard-code it 
 | Project structure | Feature-first folders |
 | Routing | `go_router` |
 | Dependency injection | `get_it` |
-| Ads | `tapsell_mediation` (Tapsell) |
+| Ads | Tapsell (`tapsell_mediation`), planned. Both Tapsell packages are out of `pubspec.yaml` for now; ask the owner before adding them back when ads are built |
 | State classes | `equatable` for Bloc/Cubit states and value models |
 | Local data | `drift` (SQLite) |
 | Purchases | Cafe Bazaar in-app billing via Poolakey (Flutter package/wrapper) |
@@ -87,14 +87,14 @@ lib/
     levels/          level map / selection, progression
     shop/            coins, hints, remove-ads purchase
     settings/
-    ads/             thin wrapper around tapsell_mediation (no abstract interface)
+    ads/             thin wrapper around the ad package (no abstract interface)
   data/
     database/        drift database, tables, DAOs
     words/           loaders for word lists and level config assets
   main.dart
 assets/
   words/             answers_<n>.json, guesses_<n>.json (n = 3..7), categories.json, fa.txt (source dictionary, not bundled)
-  config/            levels.json
+  config/            levels.json, constellations.json
   fonts/
   sky/               background images (JPEG), generated from tool/sky/
 tool/
@@ -112,6 +112,15 @@ The game is moving to a realistic night-sky look, phase by phase (`docs/PLAN.md`
 - Scored tiles and keys are mineral colors, each with a mark (✓ correct, ○ present, ✕ absent, bulb for a hint).
 - Keys are at least 48 high. Their width shrinks on phones narrower than the design; every screen must fit 360×640.
 - The top bar shows only buttons that lead somewhere (stats and settings are hidden until those screens exist). The back button stays inert until the sky map exists.
+
+## Constellations
+
+Every level is one star of a constellation (`assets/config/constellations.json`, model in `features/levels/data/constellations.dart`). Skies hold constellations in play order; each has explicit `fromLevel`/`toLevel`, one star per level, so the file must keep matching `levels.json`: constellations never mix word lengths and a sky starts where a word length starts (tests enforce this).
+
+- Star positions, `links` (star index pairs) and the optional `figure` (SVG path using only the commands `parseSvgPath` supports) all live in a 0 to 1 square. The painter fits that square into the largest centered square of its canvas and scales sizes from a 380 px design side.
+- `name`, `story` and `figure` are optional while a constellation is a placeholder. A missing name becomes `Strings.unnamedConstellation(n)`. The first five constellations (انار, سرو, ماهی, بادگیر, سه‌تار) are drawn; phases 8 and 9 of `docs/PLAN.md` replace the placeholders.
+- `ConstellationPainter` (`features/levels/ui/`) takes the stars earned so far; the marks it draws come from `StarCanvas` in `core/widgets/`, which the drafts share. `AppDatabase.starsEarned` supplies the list, no schema change.
+- Review the shapes with `test/features/levels/goldens/constellation_<id>.png` (under way, complete, golden).
 
 ## Scope for v1
 
@@ -136,7 +145,8 @@ The game is moving to a realistic night-sky look, phase by phase (`docs/PLAN.md`
 - The category hint is free: a chip under the board, closed until tapped, with no effect on stars or coins. It stays open through a restart of the level, closes on the next one and is not saved.
 - Coins are earned from: finishing levels (amount depends on stars) and watching rewarded ads.
 
-### Ads (Tapsell via `tapsell_mediation`)
+### Ads (not built yet; Tapsell via `tapsell_mediation`)
+- The Tapsell packages are not in `pubspec.yaml` at the moment. Add them back only when ads are built, with the owner's approval.
 - Follow the package README for initialization and showing ads; do not guess its API.
 - Ad keys and zone ids are never committed. Load them from a gitignored local config or build-time `--dart-define`.
 - Rewarded ad: the player can watch an ad to receive coins. Reward amount is config.
@@ -234,7 +244,7 @@ flutter build apk --release      # build for Cafe Bazaar upload
 
 Run `flutter analyze` and `flutter test` before saying a task is done.
 
-`flutter build apk --release` currently fails: the installed Flutter wants a newer Gradle than the project pins, and past that check the two Tapsell packages collide in the manifest merge (duplicate namespaces).
+`flutter build apk --release` currently fails: the installed Flutter wants Gradle 9.3.1 and the project pins 9.1.0. The duplicate-namespace manifest merge error that followed came from the two Tapsell packages, which are removed now; a build past the Gradle check has not been verified yet (the attempt with `--android-skip-build-dependency-validation` crashed the Flutter tool).
 
 ## Working agreements for Claude
 
