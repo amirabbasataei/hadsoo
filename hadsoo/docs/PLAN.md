@@ -27,7 +27,7 @@ schema; never delete the draft images in `test/mockups/goldens/`.
 |---|---|---|
 | 1 | Rename to «ستاره» | ☑ |
 | 2 | Free category hint | ☑ |
-| 3 | Visual foundation and playing screen | ☐ |
+| 3 | Visual foundation and playing screen | ☑ |
 | 4 | Constellation data and drawing | ☐ |
 | 5 | Win and loss screens | ☐ |
 | 6 | Sky map | ☐ |
@@ -134,10 +134,11 @@ Reference: `test/mockups/goldens/game_desert.png`.
 - Backgrounds ship as images, not computed on the phone. Move the sky renderer
   (`night_sky.dart`, `sky_noise.dart`, `desert_dunes.dart`) to `tool/sky/`, let
   the drafts import it from there, and add a test that writes
-  `assets/sky/desert.png` and `assets/sky/mountains.png` with
-  `--update-goldens`, as the native splash test does.
-- Render at 1080 px wide or more. Report the APK size added; if the PNGs are too
-  large, propose a format change before doing it.
+  `assets/sky/desert.jpg` and `assets/sky/mountains.jpg` with
+  `--update-goldens`, as the native splash test does. (Approved change: JPEG
+  instead of PNG, about 0.27 MB and 0.23 MB instead of 2.5 MB and 2 MB.)
+- Render at 1080 px wide or more. Report the APK size added; if the images are
+  too large, propose a format change before doing it.
 - Scale backgrounds to cover, anchored at the bottom, so the horizon stays.
 - Theme: colors and text styles of the new style in `core/theme/`.
 - Move the shared pieces of the drafts into `core/widgets/` (round icon button,

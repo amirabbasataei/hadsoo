@@ -96,9 +96,22 @@ assets/
   words/             answers_<n>.json, guesses_<n>.json (n = 3..7), categories.json, fa.txt (source dictionary, not bundled)
   config/            levels.json
   fonts/
+  sky/               background images (JPEG), generated from tool/sky/
+tool/
+  sky/               the sky renderer; not part of the app
 ```
 
 Do not create folders or layers that would be empty or have a single trivial file. Adjust the structure if the code clearly calls for it, but keep it feature-first.
+
+## Visual style (night sky)
+
+The game is moving to a realistic night-sky look, phase by phase (`docs/PLAN.md`). The approved drafts are in `test/mockups/goldens/`; never delete them.
+
+- Colors are in `core/theme/night_colors.dart`, text uses `AppText.night`. `AppColors`, `Keycap` and the other Twilight pieces remain only for the splash and the level-complete and out-of-guesses panels; do not use them in new work.
+- Backgrounds ship as JPEG images (quality 92; PNG was ten times larger) and are never computed on the phone. After changing `tool/sky/`, run `flutter test --update-goldens test/sky/sky_assets_test.dart` on Windows: it converts with `tool/sky/png_to_jpeg.ps1`.
+- Scored tiles and keys are mineral colors, each with a mark (✓ correct, ○ present, ✕ absent, bulb for a hint).
+- Keys are at least 48 high. Their width shrinks on phones narrower than the design; every screen must fit 360×640.
+- The top bar shows only buttons that lead somewhere (stats and settings are hidden until those screens exist). The back button stays inert until the sky map exists.
 
 ## Scope for v1
 
@@ -220,6 +233,8 @@ flutter build apk --release      # build for Cafe Bazaar upload
 ```
 
 Run `flutter analyze` and `flutter test` before saying a task is done.
+
+`flutter build apk --release` currently fails: the installed Flutter wants a newer Gradle than the project pins, and past that check the two Tapsell packages collide in the manifest merge (duplicate namespaces).
 
 ## Working agreements for Claude
 

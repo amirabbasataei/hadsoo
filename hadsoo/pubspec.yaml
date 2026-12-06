@@ -46,6 +46,7 @@ flutter:
     - assets/words/guesses_7.json
     - assets/words/categories.json
     - assets/config/
+    - assets/sky/desert.jpg
     - assets/audio/
   fonts:
     - family: Vazirmatn

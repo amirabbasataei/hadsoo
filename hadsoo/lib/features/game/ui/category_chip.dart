@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../core/strings.dart';
-import '../../../core/widgets/info_pill.dart';
+import '../../../core/theme/app_text.dart';
+import '../../../core/theme/night_colors.dart';
+import '../../../core/widgets/glass_pill.dart';
 import '../../../core/widgets/tappable.dart';
 
 /// The free category hint: closed until tapped, then it names the category.
@@ -23,10 +25,11 @@ class CategoryChip extends StatelessWidget {
     // The padding makes the touch target taller than the pill.
     final chip = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-      child: InfoPill(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        spacing: 0,
-        children: [Text(text)],
+      child: GlassPill(
+        height: 32,
+        padding: 16,
+        fill: NightColors.smoke,
+        child: Text(text, style: AppText.night(13, weight: FontWeight.w600)),
       ),
     );
     return shown ? chip : Tappable(label: text, onTap: onShow, child: chip);

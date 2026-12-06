@@ -48,7 +48,7 @@ class DesignComparator extends LocalFileComparator {
       diff[i + 3] = 255;
     }
     final share = different / (actualPixels.width * actualPixels.height);
-    final name = golden.pathSegments.last.replaceAll('.png', '');
+    final name = golden.pathSegments.last.split('.').first;
     final dir = Directory('${basedir.toFilePath()}failures')
       ..createSync(recursive: true);
     File('${dir.path}/${name}_actual.png').writeAsBytesSync(imageBytes);
@@ -98,5 +98,18 @@ class DesignComparator extends LocalFileComparator {
     return (await image.toByteData(
       format: ui.ImageByteFormat.png,
     ))!.buffer.asUint8List();
+  }
+}
+
+/// For images generated from code: the same comparison, but `--update-goldens`
+/// rewrites the file.
+class AssetComparator extends DesignComparator {
+  AssetComparator(super.testFile);
+
+  @override
+  Future<void> update(Uri golden, Uint8List imageBytes) async {
+    final file = File.fromUri(basedir.resolveUri(golden));
+    await file.parent.create(recursive: true);
+    await file.writeAsBytes(imageBytes);
   }
 }

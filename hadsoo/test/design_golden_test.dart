@@ -11,28 +11,6 @@ import 'helpers/game_screen_pump.dart';
 
 const _answer = 'ستاره';
 
-GameState _state({
-  required List<String> guesses,
-  String current = '',
-  GameStatus status = GameStatus.playing,
-  GameMessage? message,
-  int coins = 350,
-  int maxStars = 0,
-  LevelReward? reward,
-}) => GameState(
-  status: status,
-  level: 12,
-  answer: _answer,
-  maxGuesses: 6,
-  guesses: guesses,
-  marks: [for (final g in guesses) evaluateGuess(g, _answer)],
-  current: current,
-  message: message,
-  coins: coins,
-  maxStars: maxStars,
-  reward: reward,
-);
-
 /// The solved boards of the three end states in the design.
 const _boards = {
   3: ['پرنده', 'ساحره', 'ستاره'],
@@ -40,9 +18,13 @@ const _boards = {
   1: ['پرنده', 'مهتاب', 'سفارش', 'سرباز', 'ساحره', 'ستاره'],
 };
 
-GameState _won(int stars) => _state(
-  guesses: _boards[stars]!,
+GameState _won(int stars) => GameState(
   status: GameStatus.won,
+  level: 12,
+  answer: _answer,
+  maxGuesses: 6,
+  guesses: _boards[stars]!,
+  marks: [for (final g in _boards[stars]!) evaluateGuess(g, _answer)],
   coins: 350 + stars * 10,
   maxStars: stars,
   reward: LevelReward(stars: stars, coins: stars * 10),
@@ -61,19 +43,6 @@ void main() {
     find.byType(GameScreen),
     matchesGoldenFile('design_reference/$name.png'),
   );
-
-  designTest('gameplay matches the design', (tester) async {
-    await pumpGameScreen(
-      tester,
-      _state(
-        guesses: ['پرنده', 'مهتاب', 'ساحره'],
-        current: 'ستا',
-        message: GameMessage.notEnoughLetters,
-        maxStars: 2,
-      ),
-    );
-    await expectDesign(tester, 'gameplay');
-  });
 
   for (final stars in [3, 2, 1]) {
     designTest('level complete with $stars stars matches the design', (

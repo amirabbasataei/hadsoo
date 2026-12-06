@@ -6,7 +6,7 @@ import '../utils/svg_path.dart';
 import 'sky_shapes.dart';
 import 'sparkle.dart';
 
-/// The twilight sky behind every screen. Drawn for the design's 411x914 frame
+/// The twilight sky behind the splash. Drawn for the design's 411x914 frame
 /// and scaled to cover whatever size it is given.
 class SkyBackground extends StatelessWidget {
   const SkyBackground({super.key});

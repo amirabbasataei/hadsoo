@@ -2,11 +2,11 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../tool/sky/night_sky.dart';
 import '../helpers/design_harness.dart';
 import '../helpers/fonts.dart';
 import 'desert_game_mockup.dart';
 import 'mockup_harness.dart';
-import 'night_sky.dart';
 
 void main() {
   late ui.Image sky;

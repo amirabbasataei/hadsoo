@@ -5,20 +5,22 @@ import 'package:flutter/widgets.dart';
 import '../../../core/strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/night_colors.dart';
 import '../../../core/utils/persian_digits.dart';
 import '../../../core/widgets/app_toast.dart';
-import '../../../core/widgets/coin_pill.dart';
+import '../../../core/widgets/coin_badge.dart';
+import '../../../core/widgets/desert_sky.dart';
+import '../../../core/widgets/round_icon.dart';
 import '../../../core/widgets/sequence.dart';
-import '../../../core/widgets/sky_background.dart';
 import '../cubit/game_state.dart';
 import 'category_chip.dart';
 import 'flying_coins.dart';
 import 'game_board.dart';
 import 'game_keyboard.dart';
 import 'game_top_bar.dart';
-import 'level_bar.dart';
 import 'level_complete_panel.dart';
 import 'out_of_guesses_panel.dart';
+import 'status_row.dart';
 import 'win_timeline.dart';
 
 /// The whole game screen for a given [state]. While a level is won, [sequence]
@@ -52,7 +54,7 @@ class GameScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final insets = MediaQuery.paddingOf(context);
-    final top = math.max(insets.top, 32.0);
+    final top = math.max(insets.top + 8, 34.0);
     final reward = state.reward;
     final seq = state.status == GameStatus.won && reward != null
         ? sequence
@@ -60,146 +62,143 @@ class GameScreen extends StatelessWidget {
     final panelTop = top + 182;
 
     return DefaultTextStyle(
-      style: AppText.ui(size: 14, color: const Color(0xFFFFFFFF)),
-      child: ColoredBox(
-        color: AppColors.skyBase,
-        child: Stack(
-          children: [
-            const Positioned.fill(child: SkyBackground()),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(height: top + 60),
-                LevelBar(state: state),
-                SizedBox(
-                  height: 52,
-                  child: Center(
-                    child: state.message == null
-                        ? null
-                        : AppToast(_messageText(state)),
-                  ),
-                ),
-                Expanded(
-                  child: Column(
-                    children: [
-                      // An extra row or a short screen shrinks the board to
-                      // leave room for the chip under it.
-                      Flexible(
+      style: AppText.night(14),
+      child: Stack(
+        children: [
+          const Positioned.fill(child: DesertSky()),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(height: top + 50),
+              // A message takes the status row's place while it shows.
+              SizedBox(
+                height: 36,
+                child: state.message == null
+                    ? StatusRow(state: state)
+                    : Center(child: AppToast(_messageText(state))),
+              ),
+              const SizedBox(height: 22),
+              Expanded(
+                child: Column(
+                  children: [
+                    // An extra row, a long word or a small screen shrinks
+                    // the board to leave room for the chip under it.
+                    Flexible(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: GameBoard(state: state, sequence: seq),
                         ),
                       ),
-                      // The win panel shows the word, so the hint is over.
-                      Visibility(
-                        visible: state.status != GameStatus.won,
-                        maintainSize: true,
-                        maintainAnimation: true,
-                        maintainState: true,
-                        child: CategoryChip(
-                          category: state.category,
-                          shown: state.categoryShown,
-                          onShow: onShowCategory,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (state.status == GameStatus.lost)
-                  OutOfGuessesPanel(
-                    state: state,
-                    onExtraGuess: onExtraGuess,
-                    onRestart: onRestart,
-                  )
-                else
-                  GameKeyboard(
-                    keyStates: state.keyStates,
-                    onLetter: onLetter,
-                    onDelete: onDelete,
-                    onSubmit: onSubmit,
-                  ),
-              ],
-            ),
-            if (seq != null)
-              Positioned.fill(
-                child: SequenceBuilder(
-                  sequence: seq,
-                  builder: (context, t) => IgnorePointer(
-                    child: Opacity(
-                      opacity: WinTimeline.dim(t),
-                      child: const ColoredBox(color: AppColors.dim),
                     ),
-                  ),
-                ),
-              ),
-            Positioned(
-              top: top,
-              left: 0,
-              right: 0,
-              child: GameTopBar(coinPill: _coinPill(seq), onHint: onHint),
-            ),
-            if (seq != null && reward != null) ...[
-              Positioned(
-                top: top + 66,
-                left: 14,
-                child: SequenceBuilder(
-                  sequence: seq,
-                  builder: (context, t) => IgnorePointer(
-                    child: Fx(
-                      opacity: WinTimeline.floatOpacity(t),
-                      dy: WinTimeline.floatDy(t),
-                      scale: WinTimeline.floatScale(t),
-                      child: Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: Text(
-                          '+${reward.coins.fa}',
-                          style: AppText.display(
-                            size: 26,
-                            color: AppColors.gold,
-                            shadows: const [
-                              Shadow(
-                                color: Color(0xFF7A3E06),
-                                offset: Offset(0, 2),
-                              ),
-                              Shadow(
-                                color: Color.fromRGBO(255, 200, 90, .6),
-                                blurRadius: 12,
-                              ),
-                            ],
-                          ),
-                        ),
+                    // The win panel shows the word, so the hint is over.
+                    Visibility(
+                      visible: state.status != GameStatus.won,
+                      maintainSize: true,
+                      maintainAnimation: true,
+                      maintainState: true,
+                      child: CategoryChip(
+                        category: state.category,
+                        shown: state.categoryShown,
+                        onShow: onShowCategory,
                       ),
                     ),
-                  ),
+                  ],
                 ),
               ),
-              Positioned(
-                top: panelTop,
-                left: 30,
-                right: 30,
-                child: LevelCompletePanel(
-                  sequence: seq,
-                  level: state.level,
-                  word: state.answer,
-                  guesses: state.guesses.length,
-                  reward: reward,
-                  onNext: onNext,
+              if (state.status == GameStatus.lost)
+                OutOfGuessesPanel(
+                  state: state,
+                  onExtraGuess: onExtraGuess,
+                  onRestart: onRestart,
+                )
+              else
+                GameKeyboard(
+                  keyStates: state.keyStates,
+                  onLetter: onLetter,
+                  onDelete: onDelete,
+                  onSubmit: onSubmit,
                 ),
-              ),
-              Positioned.fill(
-                child: FlyingCoins(
-                  sequence: seq,
-                  flights: WinTimeline.flights(reward.stars),
-                  start: Offset(
-                    MediaQuery.sizeOf(context).width / 2 - 66,
-                    panelTop + levelCompleteCoinOffset,
-                  ),
-                  target: Offset(30, top + 30),
-                ),
-              ),
             ],
+          ),
+          if (seq != null)
+            Positioned.fill(
+              child: SequenceBuilder(
+                sequence: seq,
+                builder: (context, t) => IgnorePointer(
+                  child: Opacity(
+                    opacity: WinTimeline.dim(t),
+                    child: const ColoredBox(color: AppColors.dim),
+                  ),
+                ),
+              ),
+            ),
+          Positioned(
+            top: top - RoundIconButton.margin,
+            left: 0,
+            right: 0,
+            child: GameTopBar(
+              level: state.level,
+              coinBadge: _coinBadge(seq),
+              onHint: onHint,
+            ),
+          ),
+          if (seq != null && reward != null) ...[
+            Positioned(
+              top: top + 44,
+              left: GameTopBar.endPadding,
+              child: SequenceBuilder(
+                sequence: seq,
+                builder: (context, t) => IgnorePointer(
+                  child: Fx(
+                    opacity: WinTimeline.floatOpacity(t),
+                    dy: WinTimeline.floatDy(t),
+                    scale: WinTimeline.floatScale(t),
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Text(
+                        '+${reward.coins.fa}',
+                        style: AppText.night(
+                          22,
+                          color: NightColors.brass,
+                          weight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: panelTop,
+              left: 30,
+              right: 30,
+              child: LevelCompletePanel(
+                sequence: seq,
+                level: state.level,
+                word: state.answer,
+                guesses: state.guesses.length,
+                reward: reward,
+                onNext: onNext,
+              ),
+            ),
+            Positioned.fill(
+              child: FlyingCoins(
+                sequence: seq,
+                flights: WinTimeline.flights(reward.stars),
+                start: Offset(
+                  MediaQuery.sizeOf(context).width / 2 - 66,
+                  panelTop + levelCompleteCoinOffset,
+                ),
+                target: Offset(
+                  GameTopBar.endPadding + CoinBadge.coinCentre,
+                  top + CoinBadge.height / 2,
+                ),
+              ),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -214,16 +213,15 @@ class GameScreen extends StatelessWidget {
   };
 
   /// The counter, animated while coins land during the win sequence.
-  Widget _coinPill(Animation<double>? seq) {
+  Widget _coinBadge(Animation<double>? seq) {
     final reward = state.reward;
-    if (seq == null || reward == null) return CoinPill(coins: state.coins);
+    if (seq == null || reward == null) return CoinBadge(state.coins);
     final flights = WinTimeline.flights(reward.stars);
     final before = state.coins - reward.coins;
     return SequenceBuilder(
       sequence: seq,
-      builder: (context, t) => CoinPill(
-        coins:
-            before + reward.coins * WinTimeline.landed(t, flights) ~/ flights,
+      builder: (context, t) => CoinBadge(
+        before + reward.coins * WinTimeline.landed(t, flights) ~/ flights,
         scale: WinTimeline.pillScale(t),
         rings: [
           for (var i = 0; i < flights; i++)

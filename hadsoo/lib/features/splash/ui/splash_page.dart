@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_router.dart';
+import '../../../core/widgets/desert_sky.dart';
 import 'splash_screen.dart';
 import 'splash_timeline.dart';
 
@@ -30,6 +31,13 @@ class _SplashPageState extends State<SplashPage>
   void initState() {
     super.initState();
     _playThenLeave();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Decoded while the splash plays, so the game opens with its sky in place.
+    precacheImage(DesertSky.image, context);
   }
 
   Future<void> _playThenLeave() async {

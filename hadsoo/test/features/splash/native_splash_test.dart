@@ -1,6 +1,3 @@
-import 'dart:io';
-import 'dart:typed_data';
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hadsoo/features/splash/ui/splash_screen.dart';
@@ -9,21 +6,13 @@ import '../../helpers/design_comparator.dart';
 import '../../helpers/design_harness.dart';
 import '../../helpers/fonts.dart';
 
-/// Same as the design comparator, but `--update-goldens` rewrites the image.
-class _NativeSplashComparator extends DesignComparator {
-  _NativeSplashComparator() : super(Uri.parse('test/design_golden_test.dart'));
-
-  @override
-  Future<void> update(Uri golden, Uint8List imageBytes) async {
-    await File.fromUri(basedir.resolveUri(golden)).writeAsBytes(imageBytes);
-  }
-}
-
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await loadAppFonts();
-    goldenFileComparator = _NativeSplashComparator();
+    goldenFileComparator = AssetComparator(
+      Uri.parse('test/design_golden_test.dart'),
+    );
   });
 
   // flutter_native_splash shows assets/splash/background.png until Flutter

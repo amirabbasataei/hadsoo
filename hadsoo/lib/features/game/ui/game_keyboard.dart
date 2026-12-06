@@ -1,28 +1,29 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../../../core/strings.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
+import '../../../core/theme/night_colors.dart';
 import '../../../core/widgets/app_icons.dart';
-import '../../../core/widgets/keycap.dart';
+import '../../../core/widgets/dusk_sheet.dart';
 import '../../../core/widgets/svg_icon.dart';
 import '../../../core/widgets/tappable.dart';
 import '../data/letter_state.dart';
-import 'bottom_tray.dart';
+import 'stone_face.dart';
 
-const _keySoft = BoxShadow(
-  color: Color.fromRGBO(10, 5, 40, .3),
-  offset: Offset(0, 6),
-  blurRadius: 8,
-);
-const _actionSoft = BoxShadow(
-  color: AppColors.shadow,
-  offset: Offset(0, 6),
-  blurRadius: 10,
-);
+const _keyHeight = 48.0;
+const _keyWidth = 29.5;
+const _actionWidth = 46.0;
+const _gap = 4.0;
+const _rowGap = 8.0;
+const _padding = EdgeInsets.fromLTRB(6, 14, 6, 28);
+
+/// Width of the longest row at full size, each key with its share of the gaps.
+const _fullWidth = 12 * (_keyWidth + _gap);
 
 /// The Persian on-screen keyboard. Keys take the best feedback known for their
-/// letter.
+/// letter, and get narrower on phones too small for the full width.
 class GameKeyboard extends StatelessWidget {
   const GameKeyboard({
     super.key,
@@ -40,183 +41,169 @@ class GameKeyboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = Strings.keyboardRows;
-    return BottomTray(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 10,
-        children: [
-          _row([for (final l in rows[0].split('')) _letterKey(l)]),
-          _row([for (final l in rows[1].split('')) _letterKey(l)]),
-          _row([
-            _DeleteKey(onTap: onDelete),
-            for (final l in rows[2].split('')) _letterKey(l),
-            _SubmitKey(onTap: onSubmit),
-          ]),
-        ],
+    final bottom = math.max(
+      _padding.bottom,
+      MediaQuery.paddingOf(context).bottom,
+    );
+    return DuskSheet(
+      // Each key carries half of the surrounding gaps as part of its touch
+      // area, so the sheet pads that much less.
+      padding: EdgeInsets.fromLTRB(
+        _padding.left - _gap / 2,
+        _padding.top - _rowGap / 2,
+        _padding.right - _gap / 2,
+        bottom - _rowGap / 2,
+      ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final scale = math.min(1.0, box.maxWidth / _fullWidth);
+          Widget letter(String l) => _LetterKey(
+            letter: l,
+            scale: scale,
+            state: keyStates[l],
+            onTap: () => onLetter(l),
+          );
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _KeyRow([for (final l in rows[0].split('')) letter(l)]),
+              _KeyRow([for (final l in rows[1].split('')) letter(l)]),
+              _KeyRow([
+                _Key(
+                  label: Strings.delete,
+                  onTap: onDelete,
+                  width: _actionWidth,
+                  scale: scale,
+                  radius: 8,
+                  fill: NightColors.deleteFill,
+                  child: const SvgIcon(
+                    AppIcons.backspace,
+                    size: 20,
+                    color: NightColors.ink,
+                    strokeWidth: 1.8,
+                  ),
+                ),
+                for (final l in rows[2].split('')) letter(l),
+                _Key(
+                  label: Strings.submit,
+                  onTap: onSubmit,
+                  width: _actionWidth,
+                  scale: scale,
+                  radius: 8,
+                  fill: NightColors.paper,
+                  child: Text(
+                    Strings.submit,
+                    style: AppText.night(
+                      15,
+                      color: NightColors.paperInk,
+                      weight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ]),
+            ],
+          );
+        },
       ),
     );
   }
+}
 
-  /// Rows are always laid out left to right so the letters keep the same
-  /// physical positions as a standard Persian keyboard, whatever the app's
-  /// text direction.
-  Widget _row(List<Widget> keys) => Directionality(
+/// Rows are always laid out left to right so the letters keep the same physical
+/// positions as a standard Persian keyboard, whatever the app's text direction.
+class _KeyRow extends StatelessWidget {
+  const _KeyRow(this.keys);
+
+  final List<Widget> keys;
+
+  @override
+  Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.ltr,
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      spacing: 4,
-      children: keys,
-    ),
-  );
-
-  Widget _letterKey(String letter) => _LetterKey(
-    letter: letter,
-    state: keyStates[letter],
-    onTap: () => onLetter(letter),
+    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: keys),
   );
 }
 
 class _LetterKey extends StatelessWidget {
   const _LetterKey({
     required this.letter,
+    required this.scale,
     required this.state,
     required this.onTap,
   });
 
   final String letter;
+  final double scale;
   final LetterState? state;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final (color, edge, ink, depth, soft) = switch (state) {
-      LetterState.correct => (
-        AppColors.mint,
-        AppColors.mintEdge,
-        AppColors.mintInk,
-        4.0,
-        _keySoft,
-      ),
-      LetterState.present => (
-        AppColors.amber,
-        AppColors.amberEdge,
-        AppColors.amberInk,
-        4.0,
-        _keySoft,
-      ),
-      LetterState.absent => (
-        AppColors.keyAbsent,
-        AppColors.keyAbsentEdge,
-        AppColors.keyAbsentInk,
-        1.0,
-        null,
-      ),
-      null => (
-        AppColors.ivory,
-        AppColors.ivoryEdge,
-        AppColors.ink,
-        4.0,
-        _keySoft,
-      ),
-    };
-    final mark = switch (state) {
-      LetterState.correct => AppIcons.check,
-      LetterState.present => AppIcons.ring,
-      LetterState.absent => AppIcons.cross,
-      null => null,
-    };
-    Widget key = Keycap(
-      width: 29.5,
-      height: 54,
-      radius: 10,
-      color: color,
-      edge: edge,
-      depth: depth,
-      soft: soft,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Center(
-            child: Text(
-              letter,
-              style: AppText.ui(size: 18, weight: FontWeight.w800, color: ink),
-            ),
-          ),
-          if (mark != null)
-            PositionedDirectional(
-              top: 3,
-              start: 3,
-              child: SvgIcon(mark, size: 8, color: ink, strokeWidth: 2.4),
-            ),
-        ],
+    final scored = state;
+    return _Key(
+      label: letter,
+      onTap: onTap,
+      width: _keyWidth,
+      scale: scale,
+      radius: 7,
+      markSize: 7,
+      mineral: scored == null ? null : Mineral.of(scored),
+      fill: NightColors.keyFill,
+      border: NightColors.keyBorder,
+      child: Text(
+        letter,
+        style: AppText.night(
+          17,
+          weight: FontWeight.w600,
+          color: scored == LetterState.absent
+              ? NightColors.keyAbsentInk
+              : NightColors.ink,
+        ),
       ),
     );
-    if (state == LetterState.absent) {
-      key = Transform.translate(offset: const Offset(0, 3), child: key);
-    }
-    return Tappable(label: letter, onTap: onTap, child: key);
   }
 }
 
-class _SubmitKey extends StatelessWidget {
-  const _SubmitKey({required this.onTap});
+/// One key of [width] at full size, with its touch area reaching halfway to its
+/// neighbours.
+class _Key extends StatelessWidget {
+  const _Key({
+    required this.label,
+    required this.onTap,
+    required this.width,
+    required this.scale,
+    required this.radius,
+    required this.fill,
+    required this.child,
+    this.border = NightColors.hairline,
+    this.mineral,
+    this.markSize = 9,
+  });
 
+  final String label;
   final VoidCallback onTap;
+  final double width, scale, radius, markSize;
+  final Color fill, border;
+  final Mineral? mineral;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) => Tappable(
-    label: Strings.submit,
+    label: label,
     onTap: onTap,
-    child: Keycap(
-      width: 46,
-      height: 54,
-      radius: 12,
-      color: AppColors.coral,
-      edge: AppColors.coralEdge,
-      soft: _actionSoft,
-      child: Text(
-        Strings.submit,
-        style: AppText.display(size: 21, color: const Color(0xFFFFFFFF)),
+    child: Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: _gap / 2 * scale,
+        vertical: _rowGap / 2,
       ),
-    ),
-  );
-}
-
-class _DeleteKey extends StatelessWidget {
-  const _DeleteKey({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Tappable(
-    label: Strings.delete,
-    onTap: onTap,
-    child: Keycap(
-      width: 46,
-      height: 54,
-      radius: 12,
-      color: AppColors.ivory,
-      edge: AppColors.ivoryEdge,
-      soft: _actionSoft,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 2,
-        children: [
-          const SvgIcon(
-            AppIcons.backspace,
-            size: 20,
-            color: AppColors.ink,
-            strokeWidth: 2.2,
-          ),
-          Text(
-            Strings.delete,
-            style: AppText.ui(
-              size: 11,
-              weight: FontWeight.w800,
-              color: AppColors.ink,
-            ),
-          ),
-        ],
+      child: StoneFace(
+        width: width * scale,
+        height: _keyHeight,
+        radius: radius,
+        markSize: markSize,
+        mineral: mineral,
+        fill: fill,
+        border: border,
+        child: child,
       ),
     ),
   );

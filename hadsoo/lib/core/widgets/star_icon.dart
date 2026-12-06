@@ -4,12 +4,6 @@ import '../theme/app_colors.dart';
 import '../utils/svg_path.dart';
 
 enum StarStyle {
-  /// Small gold star in the star meter.
-  meterGold,
-
-  /// Unreachable star in the star meter.
-  meterEmpty,
-
   /// Dark slot for a star that was not earned.
   slotEmpty,
 
@@ -54,15 +48,6 @@ class _StarPainter extends CustomPainter {
       ).createShader(path.getBounds());
 
     switch (style) {
-      case StarStyle.meterGold:
-        canvas.drawPath(path, gold);
-        canvas.drawPath(path, stroke(AppColors.goldDeep, 3));
-      case StarStyle.meterEmpty:
-        canvas.drawPath(path, Paint()..color = const Color(0xFF241A5E));
-        canvas.drawPath(
-          path,
-          stroke(const Color.fromRGBO(255, 255, 255, .4), 3),
-        );
       case StarStyle.slotEmpty:
         canvas.drawPath(path, Paint()..color = const Color(0xFF140C44));
         canvas.drawPath(path, stroke(const Color(0xFF4B3C9A), 2.5));

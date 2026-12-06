@@ -8,12 +8,12 @@ import 'package:hadsoo/core/strings.dart';
 import 'package:hadsoo/core/utils/persian_digits.dart';
 import 'package:hadsoo/core/widgets/app_icons.dart';
 import 'package:hadsoo/features/game/data/letter_state.dart';
+import 'package:hadsoo/features/game/ui/stone_face.dart';
 
 import 'constellation_painter.dart';
 import 'desert_game_mockup.dart';
 import 'game_parts.dart';
 import 'mockup_ui.dart';
-import 'stone_tile.dart';
 
 /// The constellation of levels 51 to 60.
 const _pattern = [
@@ -82,7 +82,7 @@ class WinMockup extends StatelessWidget {
                   height: 44,
                   radius: 9,
                   markSize: 8,
-                  state: LetterState.correct,
+                  mineral: Mineral.of(LetterState.correct),
                   child: Text(
                     letter,
                     style: mockupStyle(20, weight: FontWeight.w600),

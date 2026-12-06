@@ -1,4 +1,4 @@
-// Natural night skies for the drafts, computed pixel by pixel: the Milky Way
+// Natural night skies, computed pixel by pixel: the Milky Way
 // with its dust lanes, a star field and a mountain or desert horizon.
 import 'dart:async';
 import 'dart:math' as math;
@@ -56,9 +56,9 @@ Future<ui.Image> renderNightSky({
   Landscape landscape = Landscape.mountains,
   int width = 411,
   int height = 914,
-  int scale = 2,
+  double scale = 2,
 }) {
-  final w = width * scale, h = height * scale;
+  final w = (width * scale).round(), h = (height * scale).round();
   final desert = landscape == Landscape.desert;
   final light = Float32List(w * h * 3);
 
@@ -168,7 +168,7 @@ Future<ui.Image> renderNightSky({
 
 /// Many faint stars and few bright ones, in the colors of real star classes,
 /// crowded along the Milky Way and thinned by its dust and by the horizon.
-void _scatterStars(Float32List light, int w, int h, int scale) {
+void _scatterStars(Float32List light, int w, int h, double scale) {
   const colors = <Rgb>[
     (170, 196, 255),
     (214, 226, 255),

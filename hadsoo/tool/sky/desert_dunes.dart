@@ -37,7 +37,7 @@ const _dunes = [
 const _plain = (35.0, 28.0, 39.0);
 
 /// The color at logical point ([x], [y]), drawing the sand over [behind].
-Rgb paintDunes(Rgb behind, double x, double y, int scale) {
+Rgb paintDunes(Rgb behind, double x, double y, double scale) {
   double cover(double top) => ((y - top) * scale + .5).clamp(0.0, 1.0);
 
   final horizon = 574 + (fbm(x / 60, 31.5, 4) - .5) * 9;

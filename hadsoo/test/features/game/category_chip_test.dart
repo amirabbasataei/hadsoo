@@ -66,8 +66,7 @@ void main() {
     });
   }
 
-  // As wide as the design: the keyboard does not fit narrower phones yet.
-  const shortScreen = Size(411, 640);
+  const shortScreen = Size(360, 640);
 
   final crowded = {
     'seven rows over the keyboard': (

@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/audio/audio_service.dart';
 import '../../../core/di/service_locator.dart';
-import '../../../core/widgets/sky_background.dart';
+import '../../../core/widgets/desert_sky.dart';
 import '../cubit/game_cubit.dart';
 import '../cubit/game_state.dart';
 import 'game_screen.dart';
@@ -77,7 +77,7 @@ class _GameViewState extends State<_GameView>
         }
       },
       builder: (context, state) {
-        if (state.status == GameStatus.loading) return const SkyBackground();
+        if (state.status == GameStatus.loading) return const DesertSky();
         return GameScreen(
           state: state,
           sequence: _sequence,

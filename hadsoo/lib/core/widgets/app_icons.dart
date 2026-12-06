@@ -20,10 +20,6 @@ abstract final class AppIcons {
     'M12 15V3M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5',
   ]);
 
-  static const moon = SvgIconData([
-    'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z',
-  ]);
-
   // 12-unit marks drawn on tiles and keys (a second cue besides color).
   static const check = SvgIconData(['M2.5 6.5l2.3 2.3L9.5 3.6'], viewBox: 12);
   static const ring = SvgIconData([

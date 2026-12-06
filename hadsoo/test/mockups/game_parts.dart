@@ -5,9 +5,9 @@ import 'package:flutter/widgets.dart';
 import 'package:hadsoo/core/strings.dart';
 import 'package:hadsoo/core/widgets/app_icons.dart';
 import 'package:hadsoo/features/game/data/letter_state.dart';
+import 'package:hadsoo/features/game/ui/letter_tile.dart';
 
 import 'mockup_ui.dart';
-import 'stone_tile.dart';
 
 /// Best feedback per letter, for coloring the keyboard.
 Map<String, LetterState> knownLetters(List<String> guesses, String answer) {
@@ -78,17 +78,17 @@ class StoneBoard extends StatelessWidget {
 
   Widget _tile(int row, int col) {
     if (row < guesses.length) {
-      return StoneTile(
+      return LetterTile(
+        kind: tileKindOf(evaluateGuess(guesses[row], answer)[col]),
         letter: guesses[row][col],
-        state: evaluateGuess(guesses[row], answer)[col],
       );
     }
     final open = typed;
-    if (open == null || row > guesses.length) return const StoneTile();
-    return StoneTile(
-      letter: col < open.length ? open[col] : '',
-      current: col == open.length,
-    );
+    if (open == null || row > guesses.length || col > open.length) {
+      return const LetterTile(kind: TileKind.empty);
+    }
+    if (col == open.length) return const LetterTile(kind: TileKind.active);
+    return LetterTile(kind: TileKind.typed, letter: open[col]);
   }
 }
 
@@ -135,51 +135,4 @@ class GameStatusRow extends StatelessWidget {
       ),
     ],
   );
-}
-
-class SparkStar extends StatelessWidget {
-  const SparkStar({super.key, required this.lit, this.size = 14});
-
-  final bool lit;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: Size.square(size), painter: _SparkPainter(lit));
-}
-
-class _SparkPainter extends CustomPainter {
-  const _SparkPainter(this.lit);
-
-  final bool lit;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 14);
-    final path = Path()
-      ..moveTo(7, 0)
-      ..quadraticBezierTo(8, 6, 14, 7)
-      ..quadraticBezierTo(8, 8, 7, 14)
-      ..quadraticBezierTo(6, 8, 0, 7)
-      ..quadraticBezierTo(6, 6, 7, 0);
-    if (lit) {
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = const Color(0x99E6C58A)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-      );
-      canvas.drawPath(path, Paint()..color = const Color(0xFFF3DDAE));
-    } else {
-      canvas.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..color = mutedText,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_SparkPainter old) => old.lit != lit;
 }

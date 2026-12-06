@@ -3,71 +3,52 @@ import 'package:flutter/widgets.dart';
 import '../../../core/strings.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_icons.dart';
-import '../../../core/widgets/glass_icon_button.dart';
+import '../../../core/widgets/round_icon.dart';
 
-/// Back, title, hint, stats and settings buttons, then the coin pill.
+/// Back button, level name, hint button and the coin badge.
 class GameTopBar extends StatelessWidget {
-  const GameTopBar({super.key, required this.coinPill, required this.onHint});
+  const GameTopBar({
+    super.key,
+    required this.level,
+    required this.coinBadge,
+    required this.onHint,
+  });
 
-  final Widget coinPill;
+  final int level;
+  final Widget coinBadge;
   final VoidCallback onHint;
+
+  static const height = 36 + 2 * RoundIconButton.margin;
+
+  /// Space between the end edge of the screen and the coin badge.
+  static const endPadding = 20.0;
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 60,
+    height: height,
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      // The buttons bring their own margin.
+      padding: const EdgeInsetsDirectional.only(
+        start: 20 - RoundIconButton.margin,
+        end: endPadding,
+      ),
       child: Row(
-        spacing: 6,
+        spacing: 10 - RoundIconButton.margin,
         children: [
-          const GlassIconButton(
-            icon: AppIcons.back,
-            label: Strings.back,
-            iconSize: 22,
-            strokeWidth: 2.4,
-          ),
+          const RoundIconButton(icon: AppIcons.back, label: Strings.back),
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: Text(
-                Strings.gameTitle,
-                maxLines: 1,
-                style: AppText.display(
-                  size: 23,
-                  height: 1.3,
-                  color: const Color(0xFFFFFFFF),
-                  shadows: const [
-                    Shadow(color: Color(0xFF1B1150), offset: Offset(0, 2)),
-                    Shadow(
-                      color: Color.fromRGBO(255, 190, 150, .45),
-                      blurRadius: 14,
-                    ),
-                  ],
-                ),
-              ),
+            child: Text(
+              Strings.level(level),
+              maxLines: 1,
+              style: AppText.night(20, weight: FontWeight.w600),
             ),
           ),
-          GlassIconButton(
+          RoundIconButton(
             icon: AppIcons.hint,
             label: Strings.hint,
-            iconSize: 21,
-            strokeWidth: 2.2,
             onPressed: onHint,
           ),
-          const GlassIconButton(
-            icon: AppIcons.stats,
-            label: Strings.stats,
-            iconSize: 21,
-            strokeWidth: 2.6,
-          ),
-          const GlassIconButton(
-            icon: AppIcons.settings,
-            label: Strings.settings,
-            iconSize: 21,
-            strokeWidth: 2,
-            roundCaps: false,
-          ),
-          coinPill,
+          coinBadge,
         ],
       ),
     ),

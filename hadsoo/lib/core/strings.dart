@@ -3,14 +3,10 @@ import 'utils/persian_digits.dart';
 /// All user-visible Persian text lives here.
 abstract final class Strings {
   static const appName = 'ستاره';
-  static const gameTitle = 'حدس کلمه';
 
   static const back = 'بازگشت';
   static const hint = 'راهنما';
-  static const stats = 'آمار';
-  static const settings = 'تنظیمات';
 
-  static const freePlay = 'بازی آزاد';
   static const submit = 'ثبت';
   static const delete = 'حذف';
 

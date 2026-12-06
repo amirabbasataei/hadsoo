@@ -3,8 +3,8 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
+import 'package:hadsoo/features/game/ui/game_keyboard.dart';
 
-import 'desert_keyboard.dart';
 import 'game_parts.dart';
 
 const draftAnswer = 'ستاره';
@@ -31,7 +31,12 @@ class DesertGameMockup extends StatelessWidget {
         left: 0,
         right: 0,
         bottom: 0,
-        child: DesertKeyboard(known: knownLetters(_guesses, draftAnswer)),
+        child: GameKeyboard(
+          keyStates: knownLetters(_guesses, draftAnswer),
+          onLetter: (_) {},
+          onDelete: () {},
+          onSubmit: () {},
+        ),
       ),
     ],
   );
